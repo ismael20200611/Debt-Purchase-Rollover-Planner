@@ -75,7 +75,7 @@
       border: none; border-radius: 10px; padding: 10px 14px; min-height: 40px;
       font-family: inherit; font-size: 0.87rem; font-weight: 600;
       cursor: pointer; transition: transform 0.12s, opacity 0.2s, background 0.2s;
-      white-space: nowrap;
+      white-space: nowrap; text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
     .btn-glass { background: rgba(255,255,255,0.2); color: #fff; }
@@ -225,15 +225,13 @@
       border-radius: 999px; transition: width 0.35s ease;
     }
 
-    /* Export Bar with Checkboxes */
+    /* Export Bar */
     .export-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 12px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; box-shadow: var(--shadow);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
     }
-    .export-checks {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-    }
+    .export-checks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .export-cb-item {
       display: inline-flex; align-items: center; gap: 7px;
       padding: 6px 12px; border-radius: 10px;
@@ -247,6 +245,12 @@
     .btn-word { background: #1d4ed8; color: #fff; }
     .btn-excel { background: #15803d; color: #fff; }
     .btn-pdf { background: #b91c1c; color: #fff; }
+
+    .download-fallback {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: var(--accent-soft); border: 1px solid var(--accent); color: var(--text);
+      padding: 10px 14px; border-radius: 12px; margin-bottom: 16px; font-size: 0.86rem; font-weight: 600;
+    }
 
     /* Stage Cards */
     .stages-list { display: flex; flex-direction: column; gap: 16px; }
@@ -365,6 +369,7 @@
     .alert-success { background: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
     .alert-warning { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning); }
     .alert-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+    .alert-info { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
 
     .toast {
       position: fixed; bottom: 20px; left: 20px; background: #0f172a; color: #fff;
@@ -413,7 +418,7 @@
 
     @media print {
       body { background: #fff; color: #000; padding: 0; }
-      .no-print, .btn, .top-utility, .export-bar { display: none !important; }
+      .no-print, .btn, .top-utility, .export-bar, .download-fallback { display: none !important; }
       .card, .stage-card, .kpi-card { box-shadow: none; break-inside: avoid; }
       .mini-input, .note-input, .input-control { border: none; background: transparent; padding: 0; }
       .table-wrap { border: none; overflow: visible; }
@@ -494,7 +499,8 @@
           <p id="hdrSub"></p>
         </div>
         <div class="header-actions no-print">
-          <button class="btn btn-glass" onclick="loadDefaultExample()" id="btnExample"></button>
+          <button class="btn btn-glass" onclick="clearWorkspaceValues()" id="btnClearAllFields"></button>
+          <button class="btn btn-glass" onclick="loadSamplePreset()" id="btnExample"></button>
           <button class="btn btn-glass" onclick="copySummary()" id="btnCopy"></button>
         </div>
       </header>
@@ -504,7 +510,7 @@
         <div class="export-checks">
           <span style="font-weight:700; font-size:0.9rem;" id="exportTitle"></span>
           <label class="export-cb-item"><input type="checkbox" id="chkExpWord" checked /> <span>Word (.doc)</span></label>
-          <label class="export-cb-item"><input type="checkbox" id="chkExpExcel" checked /> <span>Excel (.csv)</span></label>
+          <label class="export-cb-item"><input type="checkbox" id="chkExpExcel" checked /> <span>Excel (.xls)</span></label>
           <label class="export-cb-item"><input type="checkbox" id="chkExpPdf" /> <span>PDF</span></label>
           <button class="btn btn-primary btn-sm" onclick="exportSelectedFormats()" id="btnExportSelected"></button>
         </div>
@@ -515,14 +521,17 @@
         </div>
       </div>
 
+      <!-- Direct Fallback Download Box (in case mobile/sandbox blocks auto download) -->
+      <div id="downloadFallbackBox" class="download-fallback hidden no-print"></div>
+
       <div id="liveAccountBanner"></div>
 
-      <!-- Main Settings -->
+      <!-- Main Settings (Empty by default!) -->
       <section class="card">
         <div class="card-title">
           <span id="secSettingsTitle"></span>
           <div class="plan-controls no-print">
-            <input type="text" id="planName" class="input-control" oninput="handleGlobalChange()" />
+            <input type="text" id="planName" class="input-control" oninput="handleTextToEngDigits(this); handleGlobalChange()" />
             <button class="btn btn-outline btn-sm" onclick="saveNamedPlan()" id="btnSavePlan"></button>
             <select id="savedPlansSelect" class="input-control" onchange="loadNamedPlan(this.value)"></select>
           </div>
@@ -531,7 +540,7 @@
         <div class="grid-4">
           <div class="form-group">
             <label for="goalItemName" id="lblGoalItem"></label>
-            <input type="text" id="goalItemName" class="input-control" oninput="handleGlobalChange()" />
+            <input type="text" id="goalItemName" class="input-control" oninput="handleTextToEngDigits(this); handleGlobalChange()" />
           </div>
 
           <div class="form-group">
@@ -547,13 +556,13 @@
 
           <div class="form-group">
             <label for="targetPrice" id="lblTargetPrice"></label>
-            <input type="number" id="targetPrice" class="input-control" min="0" step="0.01" oninput="handleGlobalChange()" />
+            <input type="text" inputmode="decimal" id="targetPrice" class="input-control" placeholder="0" oninput="handleNumericInput(this, true); handleGlobalChange()" />
             <div class="input-hint" id="targetHint"></div>
           </div>
 
           <div class="form-group">
             <label for="initialCash" id="lblInitialCash"></label>
-            <input type="number" id="initialCash" class="input-control" min="0" step="0.01" oninput="handleGlobalChange()" />
+            <input type="text" inputmode="decimal" id="initialCash" class="input-control" placeholder="0" oninput="handleNumericInput(this, true); handleGlobalChange()" />
             <div class="input-hint" id="cashHint"></div>
           </div>
         </div>
@@ -561,7 +570,7 @@
         <div class="grid-4" style="margin-top:8px;">
           <div class="form-group">
             <label for="monthlySaving" id="lblMonthlySaving"></label>
-            <input type="number" id="monthlySaving" class="input-control" min="0" step="0.01" oninput="handleGlobalChange()" />
+            <input type="text" inputmode="decimal" id="monthlySaving" class="input-control" placeholder="0" oninput="handleNumericInput(this, true); handleGlobalChange()" />
             <div class="input-hint" id="savingHint"></div>
           </div>
 
@@ -572,7 +581,7 @@
 
           <div class="form-group">
             <label for="autoStepMonths" id="lblAutoMonths"></label>
-            <input type="number" id="autoStepMonths" class="input-control" min="1" max="120" value="6" />
+            <input type="text" inputmode="numeric" id="autoStepMonths" class="input-control" value="6" oninput="handleNumericInput(this, false)" />
           </div>
 
           <div class="form-group" style="justify-content:flex-end;">
@@ -589,7 +598,7 @@
             <button type="button" class="lender-pill" id="pill-2" onclick="setLenderCount(2)"></button>
             <button type="button" class="lender-pill" id="pill-3" onclick="setLenderCount(3)"></button>
             <button type="button" class="lender-pill" id="pill-4" onclick="setLenderCount(4)"></button>
-            <input type="number" id="customLenderCount" class="lender-custom-input" min="0" max="30" onchange="setLenderCount(this.value)" />
+            <input type="text" inputmode="numeric" id="customLenderCount" class="lender-custom-input" placeholder="0" oninput="handleNumericInput(this, false)" onchange="setLenderCount(this.value)" />
           </div>
         </div>
       </section>
@@ -702,6 +711,54 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    // ======================== ENGLISH DIGIT NORMALIZER ========================
+    function toEnglishDigits(str) {
+      if (str === null || str === undefined) return '';
+      const map = {
+        '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9',
+        '۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9',
+        '٫':'.', '،':'.'
+      };
+      return String(str).replace(/[٠-٩۰-۹٫،]/g, ch => map[ch] || ch);
+    }
+
+    function cleanNumericString(str, allowDecimal = true) {
+      let s = toEnglishDigits(str);
+      if (allowDecimal) {
+        s = s.replace(/[^0-9.]/g, '');
+        const parts = s.split('.');
+        if (parts.length > 2) s = parts[0] + '.' + parts.slice(1).join('');
+      } else {
+        s = s.replace(/[^0-9]/g, '');
+      }
+      return s;
+    }
+
+    function handleNumericInput(el, allowDecimal = true) {
+      const pos = el.selectionStart;
+      const oldVal = el.value;
+      const newVal = cleanNumericString(oldVal, allowDecimal);
+      if (oldVal !== newVal) {
+        el.value = newVal;
+        if (typeof pos === 'number') {
+          const newPos = Math.max(0, pos - (oldVal.length - newVal.length));
+          try { el.setSelectionRange(newPos, newPos); } catch {}
+        }
+      }
+    }
+
+    function handleTextToEngDigits(el) {
+      const pos = el.selectionStart;
+      const oldVal = el.value;
+      const newVal = toEnglishDigits(oldVal);
+      if (oldVal !== newVal) {
+        el.value = newVal;
+        if (typeof pos === 'number') {
+          try { el.setSelectionRange(pos, pos); } catch {}
+        }
+      }
+    }
+
     // ======================== TRANSLATIONS (CKB, AR, EN) ========================
     const I18N = {
       ckb: {
@@ -722,12 +779,15 @@
         btnGuestEnter: '🚀 بەردەوامبوون بەبێ هەژمار (میوان)',
         guestHint: 'تەنانەت بەبێ هەژمار دەتوانیت فۆرمی مانگانە پڕ بکەیتەوە و بە Word و Excel و PDF دایبەزێنیت',
         hdrTitle: 'سیستەمی پلاندانەری قەرز و کڕین',
-        hdrSub: 'دیاری بکە لە هیچ کەس یان ١ یان ٢ یان زیاتر قەرز دەکەیت و بە Checkbox هەموو مانگەکان تۆمار بکە',
-        btnExample: '✨ نموونەی ٣٠,٠٠٠$',
+        hdrSub: 'ژمارە بە کوردی، عەرەبی یان ئینگلیزی بنووسە — هەموو بە ئینگلیزی تۆمار دەکرێت و بە Checkbox و Word/Excel/PDF دەردەکرێت',
+        btnClearAllFields: '🧹 بەتاڵکردنەوە',
+        btnExample: '✨ نموونەی تاقیکردنەوە',
         btnCopy: '📋 کۆپی',
         exportTitle: '📥 هەڵبژاردنی فۆرمات بۆ دەرکردن:',
         btnExportSelected: '⬇️ دەرکردنی هەڵبژێردراوەکان',
         toastSelectOne: 'تکایە لانیکەم یەک فۆرم هەڵبژێرە (Word / Excel / PDF)',
+        fallbackText: 'فایلەکە ئامادەیە! ئەگەر بە خۆکار دانەبەزی، لێرە کلیک بکە:',
+        fallbackBtn: '⬇️ داگرتنی فایل',
         guestBadge: '👤 میوان (بەبێ هەژمار)',
         btnOpenAuth: '🔐 چوونەژوورەوە / هەژمار',
         btnLogout: '🚪 دەرچوون',
@@ -738,16 +798,16 @@
         btnSavePlan: '💾 پاشەکەوت',
         savedPlansDefault: '-- پلانە خەزنکراوەکان --',
         lblGoalItem: 'ناوی شتومەک یان ئامانج',
-        defaultGoalItem: 'ئامانجی کڕین (ئۆتۆمبێل / خانوو / پڕۆژە...)',
+        goalItemPlaceholder: 'بۆ نموونە: ئۆتۆمبێل، خانوو، پڕۆژە...',
         lblCurrency: 'دراو (ستاندارد)',
         optUsd: 'دۆلاری ئەمریکی ($ - USD)',
         optIqd: 'دیناری عێراقی (دینار - IQD)',
         optEur: 'یۆرۆ (€ - EUR)',
         optGbp: 'پاوەندی بەریتانی (£ - GBP)',
-        hintUSD: 'ستاندارد: ١ دۆلار = ١٠٠ سەنت (نموونە: 1، 100، 0.50، 30000)',
-        hintEUR: 'ستاندارد: ١ یۆرۆ = ١٠٠ سەنت (نموونە: 1، 100، 0.50، 25000)',
-        hintGBP: 'ستاندارد: ١ پاوەند = ١٠٠ پێنس (نموونە: 1، 100، 0.50، 20000)',
-        hintIQD: 'ستاندارد: بە دیناری تەواو (نموونە: 1، 1000، 25000، 15000000)',
+        hintUSD: 'ستاندارد: ١ دۆلار = ١٠٠ سەنت (دەتوانیت بە کوردی/عەرەبی/ئینگلیزی بنووسیت)',
+        hintEUR: 'ستاندارد: ١ یۆرۆ = ١٠٠ سەنت',
+        hintGBP: 'ستاندارد: ١ پاوەند = ١٠٠ پێنس',
+        hintIQD: 'ستاندارد: بە دیناری تەواو (1, 1000, 25000...)',
         lblTargetPrice: 'نرخی تەواوی ئامانج',
         lblInitialCash: 'پارەی بەردەستی ئێستات',
         lblMonthlySaving: 'توانای پاشەکەوتی مانگانە',
@@ -769,8 +829,8 @@
         secStagesTitle: '🪜 قۆناغەکانی قەرزکردن و دانەوە',
         btnClearStages: '🔄 هیچ کەس (0)',
         btnAddStage: '➕ زیادکردنی کەسێکی تر',
-        secMonthlyFormTitle: '📋 فۆرمی پارەدانی مانگانە (بە Checkbox تۆمار بکە)',
-        secMonthlyFormSub: 'بۆ هەر مانگێک بڕی ڕاستەقینە بنووسە و نیشانەی Checkbox (☑) دابنێ، هەمان Checkbox لە Word و Excel و PDFـیش دەردەکەوێت.',
+        secMonthlyFormTitle: '📋 فۆرمی پارەدانی مانگانە (Checkbox)',
+        secMonthlyFormSub: 'بۆ هەر مانگێک بڕی ڕاستەقینە بنووسە و نیشانەی Checkbox (☑) دابنێ، لە Word و Excel و PDFـیش دەردەکەوێت.',
         thMIdx: 'مانگ',
         thMDate: 'بەروار',
         thMStage: 'قۆناغ',
@@ -779,7 +839,7 @@
         thMCum: 'کۆکراوەی قۆناغ',
         thMRem: 'ماوە بۆ تەواوبوون',
         thMStatus: 'باری پارەدان (Checkbox)',
-        thMNote: 'تێبینی (نموونە: کێشەی ئەم مانگە)',
+        thMNote: 'تێبینی',
         paidTxtYes: 'دراوەتەوە',
         paidTxtNo: 'نەدراوە',
         selfSavingTitle: '🙋‍♂️ پلان بێ قەرز (لە هیچ کەس قەرز ناکەیت)',
@@ -811,6 +871,7 @@
         andWord: 'و',
         iqdUnit: 'دینار',
         noDebtNeeded: 'پێویستت بە قەرز نییە',
+        enterValuesHint: 'بۆ دەستپێکردن نرخی ئامانج و پارەی بەردەست و پاشەکەوتی مانگانە لە بۆشاییەکان بنووسە.',
         paidSoFarPrefix: 'تائێستا ئامادەکراوە:',
         debtZeroSub: '✅ بە تەواوی سفر دەبێتەوە',
         debtNeedMoreSub: 'قەرزێکی تر پێویستە',
@@ -852,12 +913,15 @@
         btnGuestEnter: '🚀 المتابعة بدون حساب (ضيف)',
         guestHint: 'حتى بدون حساب يمكنك استخدام النموذج الشهري والتصدير إلى Word و Excel و PDF',
         hdrTitle: 'نظام تخطيط الديون والشراء العام',
-        hdrSub: 'حدد عدد الأشخاص الذين ستقترض منهم وسجّل كل شهر عبر Checkbox مع تصدير Word و Excel و PDF',
-        btnExample: '✨ مثال $30,000',
+        hdrSub: 'اكتب الأرقام بالعربية أو الكوردية أو الإنجليزية — تُسجل بالإنجليزية وتُصدّر عبر Checkbox إلى Word و Excel و PDF',
+        btnClearAllFields: '🧹 تفريغ الحقول',
+        btnExample: '✨ مثال تجريبي',
         btnCopy: '📋 نسخ الملخص',
         exportTitle: '📥 اختر صيغ التصدير:',
         btnExportSelected: '⬇️ تصدير المحدد',
         toastSelectOne: 'يرجى تحديد صيغة واحدة على الأقل (Word / Excel / PDF)',
+        fallbackText: 'الملف جاهز! إذا لم يبدأ التنزيل تلقائياً اضغط هنا:',
+        fallbackBtn: '⬇️ تنزيل الملف',
         guestBadge: '👤 ضيف (بدون حساب)',
         btnOpenAuth: '🔐 تسجيل الدخول / حساب',
         btnLogout: '🚪 خروج',
@@ -868,16 +932,16 @@
         btnSavePlan: '💾 حفظ',
         savedPlansDefault: '-- الخطط المحفوظة --',
         lblGoalItem: 'اسم الغرض أو الهدف',
-        defaultGoalItem: 'هدف الشراء (سيارة / منزل / مشروع...)',
+        goalItemPlaceholder: 'مثال: سيارة، منزل، مشروع...',
         lblCurrency: 'العملة القياسية',
         optUsd: 'الدولار الأمريكي ($ - USD)',
         optIqd: 'الدينار العراقي (د.ع - IQD)',
         optEur: 'اليورو (€ - EUR)',
         optGbp: 'الجنيه الإسترليني (£ - GBP)',
-        hintUSD: '1 دولار = 100 سنت (مثال: 1، 100، 0.50، 30000)',
-        hintEUR: '1 يورو = 100 سنت (مثال: 1، 100، 0.50، 25000)',
-        hintGBP: '1 باوند = 100 بنس (مثال: 1، 100، 0.50، 20000)',
-        hintIQD: 'بالدينار مباشرة (مثال: 1، 1000، 25000، 15000000)',
+        hintUSD: '1 دولار = 100 سنت (يقبل الأرقام العربية والإنجليزية)',
+        hintEUR: '1 يورو = 100 سنت',
+        hintGBP: '1 باوند = 100 بنس',
+        hintIQD: 'بالدينار مباشرة (1, 1000, 25000...)',
         lblTargetPrice: 'السعر الإجمالي للهدف',
         lblInitialCash: 'المبلغ المتوفر لديك حالياً',
         lblMonthlySaving: 'الادخار الشهري المتوقع',
@@ -899,8 +963,8 @@
         secStagesTitle: '🪜 مراحل الاقتراض والسداد',
         btnClearStages: '🔄 لا أحد (0)',
         btnAddStage: '➕ إضافة شخص آخر',
-        secMonthlyFormTitle: '📋 نموذج الدفع الشهري (باستخدام Checkbox)',
-        secMonthlyFormSub: 'عدّل المبلغ الفعلي لأي شهر وضع علامة Checkbox (☑)، وستظهر المربعات أيضاً في ملفات Word و Excel و PDF.',
+        secMonthlyFormTitle: '📋 نموذج الدفع الشهري (Checkbox)',
+        secMonthlyFormSub: 'عدّل المبلغ الفعلي لأي شهر وضع علامة Checkbox (☑)، وستظهر المربعات أيضاً في Word و Excel و PDF.',
         thMIdx: 'الشهر',
         thMDate: 'التاريخ',
         thMStage: 'المرحلة',
@@ -909,7 +973,7 @@
         thMCum: 'المتجمع بالمرحلة',
         thMRem: 'المتبقي',
         thMStatus: 'حالة الدفع (Checkbox)',
-        thMNote: 'ملاحظات (مثلاً: ظرف مالي)',
+        thMNote: 'ملاحظات',
         paidTxtYes: 'مدفوع',
         paidTxtNo: 'غير مدفوع',
         selfSavingTitle: '🙋‍♂️ خطة بدون ديون (لا تقترض من أحد)',
@@ -941,6 +1005,7 @@
         andWord: 'و',
         iqdUnit: 'د.ع',
         noDebtNeeded: 'لا تحتاج إلى قرض',
+        enterValuesHint: 'أدخل سعر الهدف والمبلغ المتوفر والادخار الشهري للبدء.',
         paidSoFarPrefix: 'المدفوع حتى الآن:',
         debtZeroSub: '✅ يصل الدين إلى الصفر',
         debtNeedMoreSub: 'يحتاج إلى مرحلة إضافية',
@@ -982,12 +1047,15 @@
         btnGuestEnter: '🚀 Continue as Guest (No Login)',
         guestHint: 'Even as a guest you can use the Monthly Tracking Form and export to Word, Excel & PDF',
         hdrTitle: 'Debt & Purchase Rollover Planner',
-        hdrSub: 'Choose how many people to borrow from, check off each month with Checkboxes, and export to Word, Excel & PDF',
-        btnExample: '✨ $30,000 Sample',
+        hdrSub: 'Accepts Kurdish, Arabic, or English numerals (always saved in English 0-9) with Checkboxes and Word/Excel/PDF export',
+        btnClearAllFields: '🧹 Clear Fields',
+        btnExample: '✨ Load Sample',
         btnCopy: '📋 Copy Summary',
         exportTitle: '📥 Choose formats to export:',
         btnExportSelected: '⬇️ Export Selected',
         toastSelectOne: 'Please check at least one format (Word / Excel / PDF)',
+        fallbackText: 'File ready! If download did not start automatically, click here:',
+        fallbackBtn: '⬇️ Download File',
         guestBadge: '👤 Guest Mode',
         btnOpenAuth: '🔐 Log In / Sign Up',
         btnLogout: '🚪 Log Out',
@@ -998,16 +1066,16 @@
         btnSavePlan: '💾 Save',
         savedPlansDefault: '-- Saved Plans --',
         lblGoalItem: 'Item or Goal Name',
-        defaultGoalItem: 'Purchase Goal (Car / House / Business...)',
+        goalItemPlaceholder: 'e.g. Car, House, Business...',
         lblCurrency: 'Standard Currency',
         optUsd: 'US Dollar ($ - USD)',
         optIqd: 'Iraqi Dinar (IQD)',
         optEur: 'Euro (€ - EUR)',
         optGbp: 'British Pound (£ - GBP)',
-        hintUSD: '1 Dollar = 100 Cents (e.g. 1, 100, 0.50, 30000)',
-        hintEUR: '1 Euro = 100 Cents (e.g. 1, 100, 0.50, 25000)',
-        hintGBP: '1 Pound = 100 Pence (e.g. 1, 100, 0.50, 20000)',
-        hintIQD: 'Standard Iraqi Dinar (e.g. 1, 1000, 25000, 15000000)',
+        hintUSD: '1 Dollar = 100 Cents (supports Arabic/Kurdish/English digits)',
+        hintEUR: '1 Euro = 100 Cents',
+        hintGBP: '1 Pound = 100 Pence',
+        hintIQD: 'Standard Iraqi Dinar (1, 1000, 25000...)',
         lblTargetPrice: 'Total Goal Price',
         lblInitialCash: 'Cash Currently on Hand',
         lblMonthlySaving: 'Monthly Saving Capacity',
@@ -1039,7 +1107,7 @@
         thMCum: 'Stage Saved',
         thMRem: 'Remaining',
         thMStatus: 'Paid (Checkbox)',
-        thMNote: 'Note (e.g. tough month)',
+        thMNote: 'Note',
         paidTxtYes: 'Paid',
         paidTxtNo: 'Pending',
         selfSavingTitle: '🙋‍♂️ Debt-Free Plan (0 Lenders)',
@@ -1071,6 +1139,7 @@
         andWord: '&',
         iqdUnit: 'IQD',
         noDebtNeeded: 'No loan needed',
+        enterValuesHint: 'Enter your Goal Price, Cash on Hand, and Monthly Saving to begin.',
         paidSoFarPrefix: 'Prepared so far:',
         debtZeroSub: '✅ Reaches zero',
         debtNeedMoreSub: 'Needs another stage',
@@ -1091,21 +1160,22 @@
         toastUserExists: 'Username already exists!',
         toastSignupDone: 'Account created successfully!',
         toastExportedWord: 'Word file exported!',
-        toastExportedExcel: 'Excel CSV file exported!',
+        toastExportedExcel: 'Excel file exported!',
         resetMonthTip: 'Reset to default'
       }
     };
 
     // ======================== STATE & STORAGE ========================
     const USERS_KEY = 'debt_planner_users_v4';
-    const SESSION_KEY = 'debt_planner_session_v4';
-    const GUEST_KEY = 'debt_planner_guest_v4';
-    const LANG_KEY = 'debt_planner_lang_v4';
+    const SESSION_KEY = 'debt_planner_session_v5';
+    const GUEST_KEY = 'debt_planner_guest_v5';
+    const LANG_KEY = 'debt_planner_lang_v5';
     const VALID_CURRENCIES = ['USD', 'IQD', 'EUR', 'GBP'];
 
     let currentLang = localStorage.getItem(LANG_KEY) || 'ckb';
     let session = null;
     let state = null;
+    let lastFallbackUrl = null;
 
     function t(key, ...args) {
       const val = (I18N[currentLang] && I18N[currentLang][key]) ?? I18N.ckb[key] ?? key;
@@ -1117,7 +1187,7 @@
     }
 
     function roundMoney(val) {
-      return Math.round(((Number(val) || 0) + Number.EPSILON) * 100) / 100;
+      return Math.round(((Number(toEnglishDigits(val)) || 0) + Number.EPSILON) * 100) / 100;
     }
 
     function getCurrentMonthStr() {
@@ -1137,28 +1207,25 @@
         lender: getDefaultLenderName(index),
         duration,
         customMonthly: '',
-        extraPayment: 0,
+        extraPayment: '',
         status,
         splits: [],
         monthsData: {}
       };
     }
 
+    // Empty by default!
     function createDefaultState() {
       return {
-        planName: t('defaultGoalItem'),
-        goalItemName: t('defaultGoalItem'),
+        planName: '',
+        goalItemName: '',
         currencyUnit: 'USD',
-        targetPrice: 30000,
-        initialCash: 2000,
-        monthlySaving: 500,
+        targetPrice: '',
+        initialCash: '',
+        monthlySaving: '',
         startDate: getCurrentMonthStr(),
         selfMonthsData: {},
-        stages: [
-          createStageObj(0, 12, 'active'),
-          createStageObj(1, 6, 'planned'),
-          createStageObj(2, 3, 'planned')
-        ],
+        stages: [],
         savedPlans: {}
       };
     }
@@ -1177,16 +1244,6 @@
 
     function translateDefaultStrings(nextLang) {
       if (!state) return;
-      const nextDict = I18N[nextLang] || I18N.ckb;
-      const allDefaultGoals = [I18N.ckb.defaultGoalItem, I18N.ar.defaultGoalItem, I18N.en.defaultGoalItem];
-
-      if (!state.goalItemName || allDefaultGoals.includes(state.goalItemName)) {
-        state.goalItemName = nextDict.defaultGoalItem;
-      }
-      if (!state.planName || allDefaultGoals.includes(state.planName)) {
-        state.planName = nextDict.defaultGoalItem;
-      }
-
       const allNamedDefaults = [
         ...I18N.ckb.defaultLenders,
         ...I18N.ar.defaultLenders,
@@ -1382,7 +1439,7 @@
         lblLoginUser: 'lblLoginUser', lblLoginPass: 'lblLoginPass', btnLoginSubmit: 'btnLoginSubmit',
         lblSignName: 'lblSignName', lblSignUser: 'lblSignUser', lblSignPass: 'lblSignPass', btnSignupSubmit: 'btnSignupSubmit',
         lblOr: 'orText', btnGuestEnter: 'btnGuestEnter', guestHint: 'guestHint',
-        hdrTitle: 'hdrTitle', hdrSub: 'hdrSub', btnExample: 'btnExample', btnCopy: 'btnCopy',
+        hdrTitle: 'hdrTitle', hdrSub: 'hdrSub', btnClearAllFields: 'btnClearAllFields', btnExample: 'btnExample', btnCopy: 'btnCopy',
         exportTitle: 'exportTitle', btnExportSelected: 'btnExportSelected',
         secSettingsTitle: 'secSettingsTitle', btnSavePlan: 'btnSavePlan',
         lblGoalItem: 'lblGoalItem', lblCurrency: 'lblCurrency',
@@ -1406,6 +1463,7 @@
       });
 
       document.getElementById('planName').placeholder = t('planPlaceholder');
+      document.getElementById('goalItemName').placeholder = t('goalItemPlaceholder');
       document.getElementById('pill-0').textContent = t('pillZero');
       [1, 2, 3, 4].forEach(n => {
         document.getElementById(`pill-${n}`).textContent = t('pillCount', n);
@@ -1465,7 +1523,8 @@
 
     // ======================== LENDER COUNT CONTROL ========================
     function setLenderCount(count) {
-      const n = Math.max(0, Math.min(30, parseInt(count, 10) || 0));
+      const cleaned = cleanNumericString(count, false);
+      const n = Math.max(0, Math.min(30, parseInt(cleaned, 10) || 0));
       while (state.stages.length < n) {
         const idx = state.stages.length;
         const defaultDur = idx === 0 ? 12 : idx === 1 ? 6 : idx === 2 ? 3 : 6;
@@ -1546,7 +1605,7 @@
 
         const actualDebtRemainingNow = Math.max(0, roundMoney(initialLoan - actualPaidTowardDebt));
         const ownershipAmount = Math.min(target, roundMoney(initialCash + (initialLoan - currentDebt)));
-        const ownershipPct = target > 0 ? Math.min(100, (ownershipAmount / target) * 100) : 100;
+        const ownershipPct = target > 0 ? Math.min(100, (ownershipAmount / target) * 100) : 0;
 
         return {
           isSelfMode: true,
@@ -1563,8 +1622,8 @@
       const computedStages = state.stages.map((st, idx) => {
         if (!st.monthsData) st.monthsData = {};
         const loanAmount = Math.max(0, roundMoney(currentDebt));
-        const duration = Math.max(1, parseInt(st.duration, 10) || 1);
-        const defaultMonthly = st.customMonthly !== '' && st.customMonthly !== null && !isNaN(st.customMonthly)
+        const duration = Math.max(1, parseInt(cleanNumericString(st.duration, false), 10) || 1);
+        const defaultMonthly = st.customMonthly !== '' && st.customMonthly !== null && !isNaN(Number(toEnglishDigits(st.customMonthly)))
           ? Math.max(0, roundMoney(st.customMonthly))
           : Math.max(0, roundMoney(state.monthlySaving));
         const extra = Math.max(0, roundMoney(st.extraPayment));
@@ -1642,7 +1701,7 @@
 
       const actualDebtRemainingNow = Math.max(0, roundMoney(initialLoan - actualPaidTowardDebt));
       const ownershipAmount = Math.min(target, roundMoney(initialCash + (initialLoan - currentDebt)));
-      const ownershipPct = target > 0 ? Math.min(100, (ownershipAmount / target) * 100) : 100;
+      const ownershipPct = target > 0 ? Math.min(100, (ownershipAmount / target) * 100) : 0;
 
       return {
         isSelfMode: false,
@@ -1658,23 +1717,23 @@
 
     // ======================== UI SYNC & RENDERING ========================
     function syncGlobalInputs() {
-      document.getElementById('planName').value = state.planName || '';
-      document.getElementById('goalItemName').value = state.goalItemName || '';
+      document.getElementById('planName').value = toEnglishDigits(state.planName || '');
+      document.getElementById('goalItemName').value = toEnglishDigits(state.goalItemName || '');
       document.getElementById('currencyUnit').value = VALID_CURRENCIES.includes(state.currencyUnit) ? state.currencyUnit : 'USD';
-      document.getElementById('targetPrice').value = state.targetPrice ?? 0;
-      document.getElementById('initialCash').value = state.initialCash ?? 0;
-      document.getElementById('monthlySaving').value = state.monthlySaving ?? 0;
+      document.getElementById('targetPrice').value = state.targetPrice === '' || state.targetPrice === undefined ? '' : cleanNumericString(state.targetPrice, true);
+      document.getElementById('initialCash').value = state.initialCash === '' || state.initialCash === undefined ? '' : cleanNumericString(state.initialCash, true);
+      document.getElementById('monthlySaving').value = state.monthlySaving === '' || state.monthlySaving === undefined ? '' : cleanNumericString(state.monthlySaving, true);
       document.getElementById('startDate').value = state.startDate || getCurrentMonthStr();
       syncLenderCountUI();
     }
 
     function handleGlobalChange() {
-      state.planName = document.getElementById('planName').value;
-      state.goalItemName = document.getElementById('goalItemName').value;
+      state.planName = toEnglishDigits(document.getElementById('planName').value);
+      state.goalItemName = toEnglishDigits(document.getElementById('goalItemName').value);
       state.currencyUnit = document.getElementById('currencyUnit').value;
-      state.targetPrice = Math.max(0, parseFloat(document.getElementById('targetPrice').value) || 0);
-      state.initialCash = Math.max(0, parseFloat(document.getElementById('initialCash').value) || 0);
-      state.monthlySaving = Math.max(0, parseFloat(document.getElementById('monthlySaving').value) || 0);
+      state.targetPrice = cleanNumericString(document.getElementById('targetPrice').value, true);
+      state.initialCash = cleanNumericString(document.getElementById('initialCash').value, true);
+      state.monthlySaving = cleanNumericString(document.getElementById('monthlySaving').value, true);
       state.startDate = document.getElementById('startDate').value || getCurrentMonthStr();
       if (state.stages.length === 0) renderStages();
       renderMasterMonthlyTable();
@@ -1694,8 +1753,8 @@
         const statusClass = st.status === 'done' ? 'done' : st.status === 'active' ? 'active' : 'planned';
         const splitsHtml = (st.splits || []).map((sp, sIdx) => `
           <div class="split-row">
-            <input type="text" class="input-control" style="flex:1; min-width:130px;" placeholder="${t('splitNamePh')}" value="${escapeHtml(sp.name)}" oninput="updateSplit('${st.id}', ${sIdx}, 'name', this.value)" />
-            <input type="number" class="input-control" style="width:140px;" min="0" step="0.01" placeholder="${t('splitAmtPh')}" value="${sp.amount}" oninput="updateSplit('${st.id}', ${sIdx}, 'amount', this.value)" />
+            <input type="text" class="input-control" style="flex:1; min-width:130px;" placeholder="${t('splitNamePh')}" value="${escapeHtml(sp.name)}" oninput="handleTextToEngDigits(this); updateSplit('${st.id}', ${sIdx}, 'name', this.value)" />
+            <input type="text" inputmode="decimal" class="input-control" style="width:140px;" placeholder="${t('splitAmtPh')}" value="${sp.amount}" oninput="handleNumericInput(this, true); updateSplit('${st.id}', ${sIdx}, 'amount', this.value)" />
             <button class="btn btn-danger-soft btn-sm" onclick="removeSplit('${st.id}', ${sIdx})">✕</button>
           </div>
         `).join('');
@@ -1714,19 +1773,19 @@
             <div class="grid-4">
               <div class="form-group">
                 <label>${t('lenderLbl')}</label>
-                <input type="text" class="input-control" value="${escapeHtml(st.lender)}" oninput="updateStageField('${st.id}', 'lender', this.value)" />
+                <input type="text" class="input-control" value="${escapeHtml(st.lender)}" oninput="handleTextToEngDigits(this); updateStageField('${st.id}', 'lender', this.value)" />
               </div>
               <div class="form-group">
                 <label>${t('durLbl')}</label>
-                <input type="number" class="input-control" min="1" max="240" value="${st.duration}" oninput="updateStageField('${st.id}', 'duration', this.value)" />
+                <input type="text" inputmode="numeric" class="input-control" value="${st.duration}" oninput="handleNumericInput(this, false); updateStageField('${st.id}', 'duration', this.value)" />
               </div>
               <div class="form-group">
                 <label>${t('customMonthLbl')}</label>
-                <input type="number" class="input-control" min="0" step="0.01" value="${st.customMonthly}" oninput="updateStageField('${st.id}', 'customMonthly', this.value)" />
+                <input type="text" inputmode="decimal" class="input-control" placeholder="0" value="${st.customMonthly}" oninput="handleNumericInput(this, true); updateStageField('${st.id}', 'customMonthly', this.value)" />
               </div>
               <div class="form-group">
                 <label>${t('extraLbl')}</label>
-                <input type="number" class="input-control" min="0" step="0.01" value="${st.extraPayment || 0}" oninput="updateStageField('${st.id}', 'extraPayment', this.value)" />
+                <input type="text" inputmode="decimal" class="input-control" placeholder="0" value="${st.extraPayment ?? ''}" oninput="handleNumericInput(this, true); updateStageField('${st.id}', 'extraPayment', this.value)" />
               </div>
             </div>
 
@@ -1764,7 +1823,9 @@
     function updateSplit(stageId, sIdx, field, value) {
       const st = state.stages.find(s => s.id === stageId);
       if (!st?.splits?.[sIdx]) return;
-      st.splits[sIdx][field] = field === 'amount' ? (value === '' ? '' : Math.max(0, parseFloat(value) || 0)) : value;
+      st.splits[sIdx][field] = field === 'amount'
+        ? cleanNumericString(value, true)
+        : toEnglishDigits(value);
       recalculate();
     }
 
@@ -1780,7 +1841,8 @@
       const plan = calculatePlan();
       const tbody = document.getElementById('masterMonthlyBody');
       if (plan.allMonthlyRows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:20px;">${t('noDebtNeeded')}</td></tr>`;
+        const emptyTxt = plan.target <= 0 ? t('enterValuesHint') : t('noDebtNeeded');
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:20px;">${emptyTxt}</td></tr>`;
         document.getElementById('chkAllMonths').checked = false;
         return;
       }
@@ -1796,9 +1858,9 @@
             <td>${escapeHtml(r.lender)}</td>
             <td>
               <div style="display:flex; align-items:center; gap:4px;">
-                <input type="number" class="mini-input" min="0" step="0.01"
+                <input type="text" inputmode="decimal" class="mini-input"
                   value="${r.enteredAmount}"
-                  oninput="updateMonthAmount('${r.stageId}', ${r.mIndex}, this.value)" />
+                  oninput="handleNumericInput(this, true); updateMonthAmount('${r.stageId}', ${r.mIndex}, this.value)" />
                 ${r.hasOverride ? `<button class="btn btn-outline btn-sm no-print" style="padding:3px 6px;" title="${t('resetMonthTip')}" onclick="resetMonthAmount('${r.stageId}', ${r.mIndex})">↺</button>` : ''}
               </div>
             </td>
@@ -1813,7 +1875,7 @@
             </td>
             <td>
               <input type="text" class="note-input" value="${escapeHtml(r.note)}"
-                placeholder="..." oninput="updateMonthNote('${r.stageId}', ${r.mIndex}, this.value)" />
+                placeholder="..." oninput="handleTextToEngDigits(this); updateMonthNote('${r.stageId}', ${r.mIndex}, this.value)" />
             </td>
           </tr>
         `;
@@ -1838,7 +1900,8 @@
       const box = getMonthTargetContainer(stageId);
       if (!box) return;
       if (!box[mIdx]) box[mIdx] = {};
-      box[mIdx].amount = val === '' ? '' : Math.max(0, parseFloat(val) || 0);
+      const cleaned = cleanNumericString(val, true);
+      box[mIdx].amount = cleaned === '' ? '' : cleaned;
       const tr = document.getElementById(`mrow-${stageId}-${mIdx}`);
       if (tr) tr.classList.add('row-adjusted');
       recalculate();
@@ -1877,7 +1940,7 @@
       const box = getMonthTargetContainer(stageId);
       if (!box) return;
       if (!box[mIdx]) box[mIdx] = {};
-      box[mIdx].note = val;
+      box[mIdx].note = toEnglishDigits(val);
       persistCurrentWorkspace();
     }
 
@@ -1886,16 +1949,17 @@
       if (!st) return;
       let needsTableRebuild = false;
       if (field === 'duration') {
-        const newDur = Math.max(1, parseInt(value, 10) || 1);
+        const cleaned = cleanNumericString(value, false);
+        const newDur = cleaned === '' ? '' : Math.max(1, Math.min(240, parseInt(cleaned, 10) || 1));
         if (st.duration !== newDur) needsTableRebuild = true;
         st.duration = newDur;
       } else if (field === 'extraPayment') {
-        st.extraPayment = Math.max(0, parseFloat(value) || 0);
+        st.extraPayment = cleanNumericString(value, true);
       } else if (field === 'customMonthly') {
-        st.customMonthly = value === '' ? '' : Math.max(0, parseFloat(value) || 0);
+        st.customMonthly = cleanNumericString(value, true);
         needsTableRebuild = true;
       } else {
-        st[field] = value;
+        st[field] = toEnglishDigits(value);
         needsTableRebuild = true;
       }
       if (needsTableRebuild) renderMasterMonthlyTable();
@@ -1924,21 +1988,22 @@
 
     function autoCompleteRemaining() {
       const plan = calculatePlan();
-      if (plan.initialLoan <= 0 || state.monthlySaving <= 0) {
+      const monthly = roundMoney(state.monthlySaving);
+      if (plan.initialLoan <= 0 || monthly <= 0) {
         showToast(t('bannerNoSaving'));
         return;
       }
+      const stepMonths = Math.max(1, parseInt(cleanNumericString(document.getElementById('autoStepMonths').value, false), 10) || 6);
       if (state.stages.length === 0) {
-        state.stages.push(createStageObj(0, Math.max(1, parseInt(document.getElementById('autoStepMonths').value, 10) || 12), 'active'));
+        state.stages.push(createStageObj(0, Math.min(stepMonths, Math.ceil(plan.initialLoan / monthly)), 'active'));
       }
       state.stages = state.stages.filter((_, idx) => !calculatePlan().computedStages[idx]?.isUnused);
       let rem = calculatePlan().finalDebt;
-      const stepMonths = Math.max(1, parseInt(document.getElementById('autoStepMonths').value, 10) || 6);
       let guard = 0;
       while (rem > 0 && guard < 40) {
-        const dur = Math.min(stepMonths, Math.ceil(rem / state.monthlySaving));
+        const dur = Math.min(stepMonths, Math.ceil(rem / monthly));
         state.stages.push(createStageObj(state.stages.length, dur, 'planned'));
-        rem = Math.max(0, roundMoney(rem - dur * state.monthlySaving));
+        rem = Math.max(0, roundMoney(rem - dur * monthly));
         guard++;
       }
       renderStages();
@@ -1946,7 +2011,7 @@
       recalculate();
     }
 
-    function loadDefaultExample() {
+    function clearWorkspaceValues() {
       const savedPlans = state?.savedPlans || {};
       state = createDefaultState();
       state.savedPlans = savedPlans;
@@ -1956,23 +2021,52 @@
       recalculate();
     }
 
+    function loadSamplePreset() {
+      const savedPlans = state?.savedPlans || {};
+      state = {
+        planName: 'Sample Plan',
+        goalItemName: t('goalItemPlaceholder').replace('...', ''),
+        currencyUnit: 'USD',
+        targetPrice: '30000',
+        initialCash: '2000',
+        monthlySaving: '500',
+        startDate: getCurrentMonthStr(),
+        selfMonthsData: {},
+        stages: [
+          createStageObj(0, 12, 'active'),
+          createStageObj(1, 6, 'planned'),
+          createStageObj(2, 3, 'planned')
+        ],
+        savedPlans
+      };
+      syncGlobalInputs();
+      renderStages();
+      renderMasterMonthlyTable();
+      recalculate();
+    }
+
     function recalculate() {
       const plan = calculatePlan();
+      const monthlyNum = roundMoney(state.monthlySaving);
       syncLenderCountUI();
 
       document.getElementById('unitHint').textContent = currencyStandardHint();
-      document.getElementById('targetHint').textContent = formatMoney(plan.target);
-      document.getElementById('cashHint').textContent = formatMoney(plan.initialCash);
-      document.getElementById('savingHint').textContent = formatMoney(state.monthlySaving);
+      document.getElementById('targetHint').textContent = plan.target > 0 ? formatMoney(plan.target) : '';
+      document.getElementById('cashHint').textContent = plan.initialCash > 0 ? formatMoney(plan.initialCash) : '';
+      document.getElementById('savingHint').textContent = monthlyNum > 0 ? formatMoney(monthlyNum) : '';
 
       document.getElementById('kpiInitialLoan').textContent = formatMoney(plan.initialLoan);
-      document.getElementById('kpiInitialLoanSub').textContent = plan.initialLoan === 0 ? t('noDebtNeeded') : `${formatMoney(plan.target)} - ${formatMoney(plan.initialCash)}`;
+      document.getElementById('kpiInitialLoanSub').textContent = plan.target <= 0
+        ? '-'
+        : (plan.initialLoan === 0 ? t('noDebtNeeded') : `${formatMoney(plan.target)} - ${formatMoney(plan.initialCash)}`);
 
       document.getElementById('kpiActualDebtNow').textContent = formatMoney(plan.actualDebtRemainingNow);
       document.getElementById('kpiActualPaidSub').textContent = `${t('paidSoFarPrefix')} ${formatMoney(plan.actualPaidTowardDebt)}`;
 
       document.getElementById('kpiFinalDebt').textContent = formatMoney(plan.finalDebt);
-      document.getElementById('kpiFinalDebtSub').textContent = plan.finalDebt === 0 ? t('debtZeroSub') : t('debtNeedMoreSub');
+      document.getElementById('kpiFinalDebtSub').textContent = plan.target <= 0
+        ? '-'
+        : (plan.finalDebt === 0 ? t('debtZeroSub') : t('debtNeedMoreSub'));
 
       document.getElementById('kpiTotalDuration').textContent = formatDurationText(plan.totalMonths);
       document.getElementById('kpiEndDate').textContent = plan.totalMonths > 0 ? addMonths(state.startDate, plan.totalMonths - 1) : '-';
@@ -1994,9 +2088,11 @@
       }
 
       const banner = document.getElementById('statusBanner');
-      if (plan.initialLoan === 0) {
+      if (plan.target <= 0) {
+        banner.innerHTML = `<div class="alert alert-info">ℹ️ ${t('enterValuesHint')}</div>`;
+      } else if (plan.initialLoan === 0) {
         banner.innerHTML = `<div class="alert alert-success">${t('noDebtNeeded')}</div>`;
-      } else if (state.monthlySaving <= 0 && plan.allMonthlyRows.length === 0) {
+      } else if (monthlyNum <= 0 && plan.allMonthlyRows.length === 0) {
         banner.innerHTML = `<div class="alert alert-danger">${t('bannerNoSaving')}</div>`;
       } else if (plan.finalDebt === 0) {
         banner.innerHTML = `<div class="alert alert-success">${t('bannerAllDone')} (${formatDurationText(plan.totalMonths)})</div>`;
@@ -2012,14 +2108,16 @@
       if (plan.isSelfMode) {
         const selfCard = document.getElementById('selfSavingCard');
         if (selfCard) {
-          if (plan.initialLoan <= 0) {
+          if (plan.target <= 0) {
+            selfCard.innerHTML = `<h3 style="margin-bottom:6px;">${t('selfSavingTitle')}</h3><p>${t('enterValuesHint')}</p>`;
+          } else if (plan.initialLoan <= 0) {
             selfCard.innerHTML = `<h3 style="margin-bottom:6px;">${t('selfSavingTitle')}</h3><p>${t('noDebtNeeded')}</p>`;
-          } else if (state.monthlySaving <= 0) {
+          } else if (monthlyNum <= 0) {
             selfCard.innerHTML = `<h3 style="margin-bottom:6px;">${t('selfSavingTitle')}</h3><p style="color:var(--danger);">${t('bannerNoSaving')}</p>`;
           } else {
             selfCard.innerHTML = `
               <h3 style="margin-bottom:8px; color:var(--success);">${t('selfSavingTitle')}</h3>
-              <p>${t('selfSavingMsg', formatMoney(plan.initialLoan), formatMoney(state.monthlySaving), formatDurationText(plan.totalMonths))}</p>
+              <p>${t('selfSavingMsg', formatMoney(plan.initialLoan), formatMoney(monthlyNum), formatDurationText(plan.totalMonths))}</p>
             `;
           }
         }
@@ -2052,7 +2150,7 @@
           if (!st.splits || st.splits.length === 0) {
             splitStatus.textContent = '';
           } else {
-            const sumSplits = roundMoney(st.splits.reduce((acc, sp) => acc + (Number(sp.amount) || 0), 0));
+            const sumSplits = roundMoney(st.splits.reduce((acc, sp) => acc + roundMoney(sp.amount), 0));
             const diff = roundMoney(st.loanAmount - sumSplits);
             if (Math.abs(diff) < 0.01) {
               splitStatus.style.color = 'var(--success)';
@@ -2100,8 +2198,8 @@
         <div class="bar-col">
           <div class="bar-sub">${formatMoney(c.debt)}</div>
           <div class="bar-stack">
-            <div class="bar-own" style="height:${(c.own / target) * 100}%;"></div>
-            <div class="bar-debt" style="height:${(c.debt / target) * 100}%;"></div>
+            <div class="bar-own" style="height:${plan.target > 0 ? (c.own / target) * 100 : 0}%;"></div>
+            <div class="bar-debt" style="height:${plan.target > 0 ? (c.debt / target) * 100 : 0}%;"></div>
           </div>
           <div class="bar-label">${c.label}</div>
         </div>
@@ -2111,11 +2209,14 @@
     function renderInsights(plan) {
       const el = document.getElementById('smartInsights');
       const list = [];
-      if (plan.initialLoan > 0 && state.monthlySaving > 0) {
-        const minM = Math.ceil(plan.initialLoan / state.monthlySaving);
-        list.push(`<div>🎯 <strong>${escapeHtml(state.goalItemName || t('defaultGoalItem'))}:</strong> ${formatMoney(plan.target)}</div>`);
+      const monthlyNum = roundMoney(state.monthlySaving);
+      if (plan.target <= 0) {
+        list.push(`<div>ℹ️ ${t('enterValuesHint')}</div>`);
+      } else if (plan.initialLoan > 0 && monthlyNum > 0) {
+        const minM = Math.ceil(plan.initialLoan / monthlyNum);
+        list.push(`<div>🎯 <strong>${escapeHtml(state.goalItemName || t('lblGoalItem'))}:</strong> ${formatMoney(plan.target)}</div>`);
         list.push(`<div>🤝 <strong>${t('lblLenderCount')}</strong> ${state.stages.length === 0 ? t('pillZero') : t('pillCount', state.stages.length)}</div>`);
-        list.push(`<div>⏱️ <strong>${t('kpiLblDuration')}:</strong> ${formatDurationText(minM)} (${formatMoney(state.monthlySaving)} / ${t('monthsUnit')})</div>`);
+        list.push(`<div>⏱️ <strong>${t('kpiLblDuration')}:</strong> ${formatDurationText(minM)} (${formatMoney(monthlyNum)} / ${t('monthsUnit')})</div>`);
         list.push(`<div>💳 <strong>${t('kpiLblActualDebtNow')}:</strong> ${formatMoney(plan.actualDebtRemainingNow)}</div>`);
       } else {
         list.push(`<div>✨ ${t('noDebtNeeded')}</div>`);
@@ -2123,7 +2224,7 @@
       el.innerHTML = list.join('');
     }
 
-    // ======================== NAMED PLANS & EXPORTS ========================
+    // ======================== NAMED PLANS & ROBUST EXPORTS ========================
     function refreshSavedPlansDropdown() {
       const sel = document.getElementById('savedPlansSelect');
       const plans = state?.savedPlans || {};
@@ -2132,7 +2233,7 @@
     }
 
     function saveNamedPlan() {
-      const name = (document.getElementById('planName').value || '').trim();
+      const name = toEnglishDigits(document.getElementById('planName').value || '').trim();
       if (!name) return;
       if (!state.savedPlans) state.savedPlans = {};
       const copy = JSON.parse(JSON.stringify(state));
@@ -2164,102 +2265,163 @@
         return;
       }
       let delay = 0;
-      if (w) { exportToWord(); delay += 300; }
-      if (e) { setTimeout(() => exportToExcel(), delay); delay += 300; }
+      if (w) { exportToWord(); delay += 700; }
+      if (e) { setTimeout(() => exportToExcel(), delay); delay += 700; }
       if (p) { setTimeout(() => printPdfPage(), delay); }
+    }
+
+    function buildExportTablesHtml(plan, dir) {
+      const goalTitle = escapeHtml(toEnglishDigits(state.goalItemName || t('hdrTitle')));
+      const stagesSection = plan.computedStages.filter(s => !s.isUnused).length > 0 ? `
+        <h2>${t('secStagesTitle')}</h2>
+        <table border="1" cellspacing="0" cellpadding="6">
+          <tr style="background:#e2e8f0;font-weight:bold;">
+            <th>${t('thMStage')}</th>
+            <th>${t('thMLender')}</th>
+            <th>${t('loanAmtLbl')}</th>
+            <th>${t('durSpentLbl')}</th>
+            <th>${t('savedStageLbl')}</th>
+            <th>${t('remNextLbl')}</th>
+          </tr>
+          ${plan.computedStages.filter(s => !s.isUnused).map(s => `
+            <tr>
+              <td>${s.index}</td>
+              <td>${escapeHtml(toEnglishDigits(s.lender))}</td>
+              <td>${formatMoney(s.loanAmount)}</td>
+              <td>${s.duration}</td>
+              <td>${formatMoney(s.paidTowardLoan)}</td>
+              <td>${formatMoney(s.remainingAfter)}</td>
+            </tr>
+          `).join('')}
+        </table>
+      ` : '';
+
+      const monthlySection = `
+        <h2>${t('secMonthlyFormTitle')}</h2>
+        <table border="1" cellspacing="0" cellpadding="6">
+          <tr style="background:#e2e8f0;font-weight:bold;">
+            <th>${t('thMIdx')}</th>
+            <th>${t('thMDate')}</th>
+            <th>${t('thMStage')}</th>
+            <th>${t('thMLender')}</th>
+            <th>${t('thMAmount')}</th>
+            <th>${t('thMCum')}</th>
+            <th>${t('thMRem')}</th>
+            <th>${t('thMStatus')}</th>
+            <th>${t('thMNote')}</th>
+          </tr>
+          ${plan.allMonthlyRows.map(r => `
+            <tr style="background:${r.isPaid ? '#dcfce7' : '#ffffff'};">
+              <td>${r.globalMonthNum}</td>
+              <td>${r.dateLabel}</td>
+              <td>${r.mode === 'self' ? '-' : r.stageIndex}</td>
+              <td>${escapeHtml(toEnglishDigits(r.lender))}</td>
+              <td>${formatMoney(r.enteredAmount)}</td>
+              <td>${formatMoney(r.cumulativeSaved)}</td>
+              <td>${formatMoney(r.remainingDebt)}</td>
+              <td style="font-size:15px;font-weight:bold;">${r.isPaid ? '☑ ' + t('paidTxtYes') : '☐ ' + t('paidTxtNo')}</td>
+              <td>${escapeHtml(toEnglishDigits(r.note))}</td>
+            </tr>
+          `).join('')}
+        </table>
+      `;
+
+      return { goalTitle, stagesSection, monthlySection, dir };
     }
 
     function exportToWord() {
       const plan = calculatePlan();
       const dir = I18N[currentLang].dir;
+      const { goalTitle, stagesSection, monthlySection } = buildExportTablesHtml(plan, dir);
       const html = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" dir="${dir}">
-        <head><meta charset="UTF-8"><style>
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" dir="${dir}">
+        <head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><style>
           body { font-family: Tahoma, Arial, sans-serif; direction: ${dir}; }
           h1, h2 { color: #0f766e; }
           table { width: 100%; border-collapse: collapse; margin: 12px 0; }
           th, td { border: 1px solid #94a3b8; padding: 7px; text-align: ${dir === 'rtl' ? 'right' : 'left'}; }
-          th { background: #e2e8f0; }
-          .cb { font-size: 16px; font-weight: bold; }
         </style></head>
         <body>
-          <h1>${escapeHtml(state.goalItemName || t('hdrTitle'))}</h1>
+          <h1>${goalTitle}</h1>
           <p><strong>${t('lblTargetPrice')}:</strong> ${formatMoney(plan.target)} |
              <strong>${t('lblInitialCash')}:</strong> ${formatMoney(plan.initialCash)} |
              <strong>${t('kpiLblActualDebtNow')}:</strong> ${formatMoney(plan.actualDebtRemainingNow)}</p>
-
-          ${plan.computedStages.length > 0 ? `
-          <h2>${t('secStagesTitle')}</h2>
-          <table>
-            <tr><th>${t('thMStage')}</th><th>${t('thMLender')}</th><th>${t('loanAmtLbl')}</th><th>${t('durSpentLbl')}</th><th>${t('savedStageLbl')}</th><th>${t('remNextLbl')}</th></tr>
-            ${plan.computedStages.filter(s => !s.isUnused).map(s => `
-              <tr><td>${s.index}</td><td>${escapeHtml(s.lender)}</td><td>${formatMoney(s.loanAmount)}</td><td>${s.duration}</td><td>${formatMoney(s.paidTowardLoan)}</td><td>${formatMoney(s.remainingAfter)}</td></tr>
-            `).join('')}
-          </table>` : ''}
-
-          <h2>${t('secMonthlyFormTitle')}</h2>
-          <table>
-            <tr><th>${t('thMIdx')}</th><th>${t('thMDate')}</th><th>${t('thMStage')}</th><th>${t('thMLender')}</th><th>${t('thMAmount')}</th><th>${t('thMCum')}</th><th>${t('thMRem')}</th><th>${t('thMStatus')}</th><th>${t('thMNote')}</th></tr>
-            ${plan.allMonthlyRows.map(r => `
-              <tr>
-                <td>${r.globalMonthNum}</td><td>${r.dateLabel}</td><td>${r.mode === 'self' ? '-' : r.stageIndex}</td><td>${escapeHtml(r.lender)}</td>
-                <td>${formatMoney(r.enteredAmount)}</td><td>${formatMoney(r.cumulativeSaved)}</td><td>${formatMoney(r.remainingDebt)}</td>
-                <td class="cb">${r.isPaid ? '☑ ' + t('paidTxtYes') : '☐ ' + t('paidTxtNo')}</td><td>${escapeHtml(r.note)}</td>
-              </tr>
-            `).join('')}
-          </table>
+          ${stagesSection}
+          ${monthlySection}
         </body></html>
       `;
-      downloadBlob('\ufeff' + html, 'application/msword;charset=utf-8', 'debt-plan.doc');
+      triggerDownload('\ufeff' + html, 'application/msword;charset=utf-8', 'debt-plan.doc');
       showToast(t('toastExportedWord'));
     }
 
     function exportToExcel() {
       const plan = calculatePlan();
-      const rows = [
-        [state.goalItemName || t('hdrTitle'), state.currencyUnit],
-        [t('lblTargetPrice'), plan.target, t('lblInitialCash'), plan.initialCash, t('kpiLblActualDebtNow'), plan.actualDebtRemainingNow],
-        []
-      ];
-
-      if (plan.computedStages.length > 0) {
-        rows.push([t('secStagesTitle')]);
-        rows.push([t('thMStage'), t('thMLender'), t('loanAmtLbl'), t('durSpentLbl'), t('savedStageLbl'), t('remNextLbl')]);
-        plan.computedStages.filter(s => !s.isUnused).forEach(s => {
-          rows.push([`${t('stageWord')} ${s.index}`, s.lender, s.loanAmount, s.duration, s.paidTowardLoan, s.remainingAfter]);
-        });
-        rows.push([]);
-      }
-
-      rows.push([t('secMonthlyFormTitle')]);
-      rows.push([t('thMIdx'), t('thMDate'), t('thMStage'), t('thMLender'), t('thMAmount'), t('thMCum'), t('thMRem'), 'Checkbox', t('thMStatus'), t('thMNote')]);
-      plan.allMonthlyRows.forEach(r => {
-        rows.push([
-          r.globalMonthNum, r.dateLabel, r.mode === 'self' ? '-' : `${t('stageWord')} ${r.stageIndex}`, r.lender,
-          r.enteredAmount, r.cumulativeSaved, r.remainingDebt,
-          r.isPaid ? '☑' : '☐', r.isPaid ? t('paidTxtYes') : t('paidTxtNo'), r.note
-        ]);
-      });
-
-      const csv = rows.map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
-      downloadBlob('\ufeff' + csv, 'text/csv;charset=utf-8;', 'debt-plan.csv');
+      const dir = I18N[currentLang].dir;
+      const { goalTitle, stagesSection, monthlySection } = buildExportTablesHtml(plan, dir);
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40" dir="${dir}">
+        <head>
+          <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+          <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
+          <x:Name>DebtPlan</x:Name>
+          <x:WorksheetOptions><x:DisplayGridlines/>${dir === 'rtl' ? '<x:DisplayRightToLeft/>' : ''}</x:WorksheetOptions>
+          </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+          <style>
+            body { font-family: Tahoma, Arial, sans-serif; direction: ${dir}; }
+            table { border-collapse: collapse; }
+            th, td { border: 1px solid #94a3b8; padding: 6px; mso-number-format:"\\@"; }
+          </style>
+        </head>
+        <body>
+          <h1>${goalTitle}</h1>
+          <table border="1" cellspacing="0" cellpadding="6">
+            <tr>
+              <th>${t('lblTargetPrice')}</th><td>${formatMoney(plan.target)}</td>
+              <th>${t('lblInitialCash')}</th><td>${formatMoney(plan.initialCash)}</td>
+              <th>${t('kpiLblActualDebtNow')}</th><td>${formatMoney(plan.actualDebtRemainingNow)}</td>
+            </tr>
+          </table>
+          ${stagesSection}
+          ${monthlySection}
+        </body></html>
+      `;
+      triggerDownload('\ufeff' + html, 'application/vnd.ms-excel;charset=utf-8', 'debt-plan.xls');
       showToast(t('toastExportedExcel'));
     }
 
-    function downloadBlob(content, mime, filename) {
+    function triggerDownload(content, mime, filename) {
       if (window.AndroidBridge && typeof window.AndroidBridge.exportFile === 'function') {
         window.AndroidBridge.exportFile(content, mime, filename);
         return;
       }
+
+      try {
+        if (lastFallbackUrl) URL.revokeObjectURL(lastFallbackUrl);
+      } catch {}
+
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
+      lastFallbackUrl = url;
+
+      // Fallback box for strict mobile/in-app browsers
+      const fb = document.getElementById('downloadFallbackBox');
+      if (fb) {
+        fb.classList.remove('hidden');
+        fb.innerHTML = `
+          <span>${t('fallbackText')} <strong>${escapeHtml(filename)}</strong></span>
+          <a href="${url}" download="${escapeHtml(filename)}" class="btn btn-primary btn-sm">${t('fallbackBtn')} (${escapeHtml(filename)})</a>
+        `;
+      }
+
       const a = document.createElement('a');
+      a.style.display = 'none';
       a.href = url;
       a.download = filename;
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => {
+        if (a.parentNode) document.body.removeChild(a);
+      }, 1000);
     }
 
     function printPdfPage() {
@@ -2272,12 +2434,12 @@
 
     function copySummary() {
       const plan = calculatePlan();
-      let txt = `📊 ${state.goalItemName}\n${t('lblTargetPrice')}: ${formatMoney(plan.target)}\n${t('kpiLblActualDebtNow')}: ${formatMoney(plan.actualDebtRemainingNow)}\n`;
+      let txt = `📊 ${toEnglishDigits(state.goalItemName || t('lblGoalItem'))}\n${t('lblTargetPrice')}: ${formatMoney(plan.target)}\n${t('kpiLblActualDebtNow')}: ${formatMoney(plan.actualDebtRemainingNow)}\n`;
       if (plan.isSelfMode) {
         txt += `${t('selfSavingTitle')} (${formatDurationText(plan.totalMonths)})\n`;
       } else {
         plan.computedStages.filter(s => !s.isUnused).forEach(s => {
-          txt += `${t('stageWord')} ${s.index} (${s.lender}): ${formatMoney(s.loanAmount)} | ${s.duration} ${t('monthsUnit')} -> ${formatMoney(s.remainingAfter)}\n`;
+          txt += `${t('stageWord')} ${s.index} (${toEnglishDigits(s.lender)}): ${formatMoney(s.loanAmount)} | ${s.duration} ${t('monthsUnit')} -> ${formatMoney(s.remainingAfter)}\n`;
         });
       }
       navigator.clipboard?.writeText(txt).then(() => showToast(t('toastCopied')));
@@ -2287,7 +2449,7 @@
       document.body.classList.toggle('dark');
       const isDark = document.body.classList.contains('dark');
       document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
-      localStorage.setItem('debt_planner_theme_v4', isDark ? 'dark' : 'light');
+      localStorage.setItem('debt_planner_theme_v5', isDark ? 'dark' : 'light');
     }
 
     function showToast(msg) {
@@ -2299,7 +2461,7 @@
     }
 
     (function init() {
-      if (localStorage.getItem('debt_planner_theme_v4') === 'dark') {
+      if (localStorage.getItem('debt_planner_theme_v5') === 'dark') {
         document.body.classList.add('dark');
         document.getElementById('themeBtn').textContent = '☀️';
       }
