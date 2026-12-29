@@ -521,12 +521,10 @@
         </div>
       </div>
 
-      <!-- Direct Fallback Download Box (in case mobile/sandbox blocks auto download) -->
       <div id="downloadFallbackBox" class="download-fallback hidden no-print"></div>
-
       <div id="liveAccountBanner"></div>
 
-      <!-- Main Settings (Empty by default!) -->
+      <!-- Main Settings -->
       <section class="card">
         <div class="card-title">
           <span id="secSettingsTitle"></span>
@@ -667,7 +665,7 @@
         <div class="stages-list" id="stagesList"></div>
       </section>
 
-      <!-- Master Monthly Form with Real Checkboxes -->
+      <!-- Master Monthly Form -->
       <section class="card" id="monthlyFormSection">
         <div class="card-title">
           <div>
@@ -779,7 +777,7 @@
         btnGuestEnter: '🚀 بەردەوامبوون بەبێ هەژمار (میوان)',
         guestHint: 'تەنانەت بەبێ هەژمار دەتوانیت فۆرمی مانگانە پڕ بکەیتەوە و بە Word و Excel و PDF دایبەزێنیت',
         hdrTitle: 'سیستەمی پلاندانەری قەرز و کڕین',
-        hdrSub: 'ژمارە بە کوردی، عەرەبی یان ئینگلیزی بنووسە — هەموو بە ئینگلیزی تۆمار دەکرێت و بە Checkbox و Word/Excel/PDF دەردەکرێت',
+        hdrSub: 'ژمارە بە کوردی، عەرەبی یان ئینگلیزی بنووسە — هەموو بە ئینگلیزی تۆمار دەکرێت و وەکو وێبسایت بۆ Word/Excel دەردەکرێت',
         btnClearAllFields: '🧹 بەتاڵکردنەوە',
         btnExample: '✨ نموونەی تاقیکردنەوە',
         btnCopy: '📋 کۆپی',
@@ -891,9 +889,11 @@
         toastWrongAuth: 'ناوی بەکارهێنەر یان وشەی نهێنی هەڵەیە!',
         toastUserExists: 'ئەم ناوی بەکارهێنەرە پێشتر تۆمار کراوە!',
         toastSignupDone: 'هەژمارەکەت بە سەرکەوتوویی دروست کرا!',
-        toastExportedWord: 'فایلی Word ئامادە کرا!',
-        toastExportedExcel: 'فایلی Excel ئامادە کرا!',
-        resetMonthTip: 'گەڕاندنەوە بۆ بڕی بنەڕەتی'
+        toastExportedWord: 'فایلی Word بە تەواوی دیزاینەوە ئامادە کرا!',
+        toastExportedExcel: 'فایلی Excel بە تەواوی دیزاینەوە ئامادە کرا!',
+        resetMonthTip: 'گەڕاندنەوە بۆ بڕی بنەڕەتی',
+        reportGeneratedAt: 'بەرواری ڕاپۆرت:',
+        reportPreparedBy: 'ئامادەکراوە بۆ:'
       },
       ar: {
         dir: 'rtl',
@@ -913,7 +913,7 @@
         btnGuestEnter: '🚀 المتابعة بدون حساب (ضيف)',
         guestHint: 'حتى بدون حساب يمكنك استخدام النموذج الشهري والتصدير إلى Word و Excel و PDF',
         hdrTitle: 'نظام تخطيط الديون والشراء العام',
-        hdrSub: 'اكتب الأرقام بالعربية أو الكوردية أو الإنجليزية — تُسجل بالإنجليزية وتُصدّر عبر Checkbox إلى Word و Excel و PDF',
+        hdrSub: 'اكتب الأرقام بالعربية أو الكوردية أو الإنجليزية — تُسجل بالإنجليزية وتُصدّر بتصميم الموقع كاملاً إلى Word و Excel',
         btnClearAllFields: '🧹 تفريغ الحقول',
         btnExample: '✨ مثال تجريبي',
         btnCopy: '📋 نسخ الملخص',
@@ -1025,9 +1025,11 @@
         toastWrongAuth: 'اسم المستخدم أو كلمة المرور غير صحيحة!',
         toastUserExists: 'اسم المستخدم مسجل مسبقاً!',
         toastSignupDone: 'تم إنشاء الحساب بنجاح!',
-        toastExportedWord: 'تم تنزيل ملف Word!',
-        toastExportedExcel: 'تم تنزيل ملف Excel!',
-        resetMonthTip: 'إرجاع للقيمة الافتراضية'
+        toastExportedWord: 'تم تنزيل ملف Word بتصميم الموقع الكامل!',
+        toastExportedExcel: 'تم تنزيل ملف Excel بتصميم الموقع الكامل!',
+        resetMonthTip: 'إرجاع للقيمة الافتراضية',
+        reportGeneratedAt: 'تاريخ التقرير:',
+        reportPreparedBy: 'مُعدّ لـ:'
       },
       en: {
         dir: 'ltr',
@@ -1047,7 +1049,7 @@
         btnGuestEnter: '🚀 Continue as Guest (No Login)',
         guestHint: 'Even as a guest you can use the Monthly Tracking Form and export to Word, Excel & PDF',
         hdrTitle: 'Debt & Purchase Rollover Planner',
-        hdrSub: 'Accepts Kurdish, Arabic, or English numerals (always saved in English 0-9) with Checkboxes and Word/Excel/PDF export',
+        hdrSub: 'Accepts Kurdish, Arabic, or English numerals (saved in English 0-9) and exports the full website layout to Word & Excel',
         btnClearAllFields: '🧹 Clear Fields',
         btnExample: '✨ Load Sample',
         btnCopy: '📋 Copy Summary',
@@ -1159,9 +1161,11 @@
         toastWrongAuth: 'Invalid username or password!',
         toastUserExists: 'Username already exists!',
         toastSignupDone: 'Account created successfully!',
-        toastExportedWord: 'Word file exported!',
-        toastExportedExcel: 'Excel file exported!',
-        resetMonthTip: 'Reset to default'
+        toastExportedWord: 'Full Word report exported!',
+        toastExportedExcel: 'Full Excel report exported!',
+        resetMonthTip: 'Reset to default',
+        reportGeneratedAt: 'Report Date:',
+        reportPreparedBy: 'Prepared for:'
       }
     };
 
@@ -1214,7 +1218,6 @@
       };
     }
 
-    // Empty by default!
     function createDefaultState() {
       return {
         planName: '',
@@ -2224,7 +2227,7 @@
       el.innerHTML = list.join('');
     }
 
-    // ======================== NAMED PLANS & ROBUST EXPORTS ========================
+    // ======================== NAMED PLANS & FULL WEBSITE WORD/EXCEL EXPORT ========================
     function refreshSavedPlansDropdown() {
       const sel = document.getElementById('savedPlansSelect');
       const plans = state?.savedPlans || {};
@@ -2270,36 +2273,230 @@
       if (p) { setTimeout(() => printPdfPage(), delay); }
     }
 
-    function buildExportTablesHtml(plan, dir) {
+    // Builds the COMPLETE website layout (Header + Core Settings + 5 KPI Cards + Progress Bar + Insights + Chart + Stages + Monthly Form)
+    function buildFullWebsiteBodyHtml(plan) {
+      const dir = I18N[currentLang].dir;
+      const align = dir === 'rtl' ? 'right' : 'left';
       const goalTitle = escapeHtml(toEnglishDigits(state.goalItemName || t('hdrTitle')));
-      const stagesSection = plan.computedStages.filter(s => !s.isUnused).length > 0 ? `
-        <h2>${t('secStagesTitle')}</h2>
-        <table border="1" cellspacing="0" cellpadding="6">
-          <tr style="background:#e2e8f0;font-weight:bold;">
-            <th>${t('thMStage')}</th>
-            <th>${t('thMLender')}</th>
-            <th>${t('loanAmtLbl')}</th>
-            <th>${t('durSpentLbl')}</th>
-            <th>${t('savedStageLbl')}</th>
-            <th>${t('remNextLbl')}</th>
-          </tr>
-          ${plan.computedStages.filter(s => !s.isUnused).map(s => `
-            <tr>
-              <td>${s.index}</td>
-              <td>${escapeHtml(toEnglishDigits(s.lender))}</td>
-              <td>${formatMoney(s.loanAmount)}</td>
-              <td>${s.duration}</td>
-              <td>${formatMoney(s.paidTowardLoan)}</td>
-              <td>${formatMoney(s.remainingAfter)}</td>
-            </tr>
-          `).join('')}
-        </table>
-      ` : '';
+      const planTitle = escapeHtml(toEnglishDigits(state.planName || '-'));
+      const ownerLabel = session?.mode === 'user' ? escapeHtml(session.fullName) : t('guestBadge');
+      const monthlyNum = roundMoney(state.monthlySaving);
+      const pct = Math.round(plan.ownershipPct * 10) / 10;
+      const nowStr = new Date().toISOString().slice(0, 10);
 
-      const monthlySection = `
-        <h2>${t('secMonthlyFormTitle')}</h2>
-        <table border="1" cellspacing="0" cellpadding="6">
-          <tr style="background:#e2e8f0;font-weight:bold;">
+      // 1. Banner Header
+      const headerHtml = `
+        <table width="100%" cellspacing="0" cellpadding="14" style="background-color:#0f766e;color:#ffffff;border-collapse:collapse;margin-bottom:14px;">
+          <tr>
+            <td style="border:none;color:#ffffff;text-align:${align};">
+              <div style="font-size:20px;font-weight:bold;">${t('hdrTitle')} — ${goalTitle}</div>
+              <div style="font-size:12px;margin-top:4px;">
+                ${t('reportPreparedBy')} <strong>${ownerLabel}</strong> &nbsp;|&nbsp;
+                ${t('planPlaceholder').replace('...', '')}: <strong>${planTitle}</strong> &nbsp;|&nbsp;
+                ${t('reportGeneratedAt')} <strong>${nowStr}</strong>
+              </div>
+            </td>
+          </tr>
+        </table>
+      `;
+
+      // 2. Core Settings Table
+      const settingsHtml = `
+        <table width="100%" border="1" cellspacing="0" cellpadding="8" style="border-collapse:collapse;border-color:#cbd5e1;margin-bottom:14px;background-color:#ffffff;">
+          <tr style="background-color:#f1f5f9;">
+            <th colspan="6" style="text-align:${align};color:#0f172a;font-size:14px;padding:9px;">${t('secSettingsTitle')}</th>
+          </tr>
+          <tr style="background-color:#f8fafc;color:#475569;font-size:12px;">
+            <th style="text-align:${align};">${t('lblGoalItem')}</th>
+            <th style="text-align:${align};">${t('lblCurrency')}</th>
+            <th style="text-align:${align};">${t('lblTargetPrice')}</th>
+            <th style="text-align:${align};">${t('lblInitialCash')}</th>
+            <th style="text-align:${align};">${t('lblMonthlySaving')}</th>
+            <th style="text-align:${align};">${t('lblLenderCount')}</th>
+          </tr>
+          <tr style="font-weight:bold;font-size:13px;">
+            <td>${goalTitle}</td>
+            <td>${escapeHtml(state.currencyUnit)}</td>
+            <td>${formatMoney(plan.target)}</td>
+            <td>${formatMoney(plan.initialCash)}</td>
+            <td>${formatMoney(monthlyNum)}</td>
+            <td>${state.stages.length === 0 ? t('pillZero') : t('pillCount', state.stages.length)}</td>
+          </tr>
+        </table>
+      `;
+
+      // 3. 5 KPI Cards (Table row with colored top borders)
+      const kpiHtml = `
+        <table width="100%" border="1" cellspacing="0" cellpadding="10" style="border-collapse:collapse;border-color:#cbd5e1;margin-bottom:14px;background-color:#ffffff;">
+          <tr>
+            <td width="20%" style="border-top:4px solid #0d9488;vertical-align:top;">
+              <div style="font-size:11px;color:#64748b;font-weight:bold;">${t('kpiLblInitialLoan')}</div>
+              <div style="font-size:16px;font-weight:bold;color:#0f172a;margin-top:4px;">${formatMoney(plan.initialLoan)}</div>
+              <div style="font-size:11px;color:#64748b;margin-top:3px;">${plan.target <= 0 ? '-' : (plan.initialLoan === 0 ? t('noDebtNeeded') : `${formatMoney(plan.target)} - ${formatMoney(plan.initialCash)}`)}</div>
+            </td>
+            <td width="20%" style="border-top:4px solid #dc2626;vertical-align:top;">
+              <div style="font-size:11px;color:#64748b;font-weight:bold;">${t('kpiLblActualDebtNow')}</div>
+              <div style="font-size:16px;font-weight:bold;color:#dc2626;margin-top:4px;">${formatMoney(plan.actualDebtRemainingNow)}</div>
+              <div style="font-size:11px;color:#64748b;margin-top:3px;">${t('paidSoFarPrefix')} ${formatMoney(plan.actualPaidTowardDebt)}</div>
+            </td>
+            <td width="20%" style="border-top:4px solid #2563eb;vertical-align:top;">
+              <div style="font-size:11px;color:#64748b;font-weight:bold;">${t('kpiLblFinalDebt')}</div>
+              <div style="font-size:16px;font-weight:bold;color:#2563eb;margin-top:4px;">${formatMoney(plan.finalDebt)}</div>
+              <div style="font-size:11px;color:#64748b;margin-top:3px;">${plan.target <= 0 ? '-' : (plan.finalDebt === 0 ? t('debtZeroSub') : t('debtNeedMoreSub'))}</div>
+            </td>
+            <td width="20%" style="border-top:4px solid #d97706;vertical-align:top;">
+              <div style="font-size:11px;color:#64748b;font-weight:bold;">${t('kpiLblDuration')}</div>
+              <div style="font-size:16px;font-weight:bold;color:#d97706;margin-top:4px;">${formatDurationText(plan.totalMonths)}</div>
+              <div style="font-size:11px;color:#64748b;margin-top:3px;">${plan.totalMonths > 0 ? addMonths(state.startDate, plan.totalMonths - 1) : '-'}</div>
+            </td>
+            <td width="20%" style="border-top:4px solid #16a34a;vertical-align:top;">
+              <div style="font-size:11px;color:#64748b;font-weight:bold;">${t('kpiLblOwnership')}</div>
+              <div style="font-size:16px;font-weight:bold;color:#16a34a;margin-top:4px;">${pct}%</div>
+              <table width="100%" cellspacing="0" cellpadding="0" style="background-color:#e2e8f0;margin-top:6px;border-collapse:collapse;">
+                <tr>
+                  <td width="${Math.max(1, Math.round(pct))}%" style="background-color:#16a34a;height:8px;border:none;font-size:1px;">&nbsp;</td>
+                  ${pct < 100 ? `<td width="${100 - Math.max(1, Math.round(pct))}%" style="background-color:#e2e8f0;height:8px;border:none;font-size:1px;">&nbsp;</td>` : ''}
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      `;
+
+      // 4. Status Banner + Smart Insights
+      let statusMsg = t('enterValuesHint');
+      let statusBg = '#dbeafe';
+      let statusColor = '#1e40af';
+      if (plan.target > 0) {
+        if (plan.initialLoan === 0) { statusMsg = t('noDebtNeeded'); statusBg = '#dcfce7'; statusColor = '#166534'; }
+        else if (monthlyNum <= 0 && plan.allMonthlyRows.length === 0) { statusMsg = t('bannerNoSaving'); statusBg = '#fee2e2'; statusColor = '#991b1b'; }
+        else if (plan.finalDebt === 0) { statusMsg = `${t('bannerAllDone')} (${formatDurationText(plan.totalMonths)})`; statusBg = '#dcfce7'; statusColor = '#166534'; }
+        else { statusMsg = `${t('bannerShortage')} ${formatMoney(plan.finalDebt)}`; statusBg = '#fef3c7'; statusColor = '#92400e'; }
+      }
+
+      const insightsList = document.getElementById('smartInsights')?.innerHTML || '';
+      const statusAndInsightsHtml = `
+        <table width="100%" border="1" cellspacing="0" cellpadding="10" style="border-collapse:collapse;border-color:#cbd5e1;margin-bottom:14px;">
+          <tr>
+            <td style="background-color:${statusBg};color:${statusColor};font-weight:bold;font-size:13px;">${statusMsg}</td>
+          </tr>
+          <tr>
+            <td style="background-color:#ffffff;font-size:12px;line-height:1.7;">
+              <div style="font-weight:bold;color:#0f766e;margin-bottom:4px;">${t('secInsightsTitle')}</div>
+              ${insightsList}
+            </td>
+          </tr>
+        </table>
+      `;
+
+      // 5. Visual Equity vs Debt Bar Chart (Word/Excel compatible horizontal bar table)
+      const chartCols = [{ label: '0', own: Math.min(plan.target, plan.initialCash), debt: plan.initialLoan }];
+      if (plan.isSelfMode) {
+        chartCols.push({ label: t('selfSavingLabel'), own: Math.max(0, roundMoney(plan.target - plan.finalDebt)), debt: plan.finalDebt });
+      } else {
+        plan.computedStages.forEach(st => {
+          if (!st.isUnused) chartCols.push({ label: `${t('stageWord')} ${st.index}`, own: Math.max(0, roundMoney(plan.target - st.remainingAfter)), debt: st.remainingAfter });
+        });
+      }
+
+      const chartHtml = `
+        <table width="100%" border="1" cellspacing="0" cellpadding="7" style="border-collapse:collapse;border-color:#cbd5e1;margin-bottom:14px;background-color:#ffffff;">
+          <tr style="background-color:#f1f5f9;">
+            <th colspan="4" style="text-align:${align};font-size:14px;padding:9px;">${t('secChartTitle')}</th>
+          </tr>
+          <tr style="background-color:#f8fafc;font-size:12px;">
+            <th width="18%" style="text-align:${align};">${t('thMStage')}</th>
+            <th width="22%" style="text-align:${align};">${t('legOwn')}</th>
+            <th width="22%" style="text-align:${align};">${t('legDebt')}</th>
+            <th width="38%" style="text-align:${align};">%</th>
+          </tr>
+          ${chartCols.map(c => {
+            const ownPct = plan.target > 0 ? Math.round((c.own / plan.target) * 100) : 0;
+            const debtPct = Math.max(0, 100 - ownPct);
+            return `
+              <tr style="font-size:12px;">
+                <td style="font-weight:bold;">${c.label}</td>
+                <td style="color:#16a34a;font-weight:bold;">${formatMoney(c.own)} (${ownPct}%)</td>
+                <td style="color:#d97706;font-weight:bold;">${formatMoney(c.debt)} (${debtPct}%)</td>
+                <td>
+                  <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">
+                    <tr>
+                      ${ownPct > 0 ? `<td width="${ownPct}%" style="background-color:#10b981;height:12px;border:none;font-size:1px;">&nbsp;</td>` : ''}
+                      ${debtPct > 0 ? `<td width="${debtPct}%" style="background-color:#f59e0b;height:12px;border:none;font-size:1px;">&nbsp;</td>` : ''}
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </table>
+      `;
+
+      // 6. Detailed Stages Section (Exact Website Stage Cards)
+      let stagesHtml = '';
+      if (plan.isSelfMode) {
+        const selfMsg = plan.target <= 0
+          ? t('enterValuesHint')
+          : (plan.initialLoan <= 0 ? t('noDebtNeeded') : (monthlyNum <= 0 ? t('bannerNoSaving') : t('selfSavingMsg', formatMoney(plan.initialLoan), formatMoney(monthlyNum), formatDurationText(plan.totalMonths))));
+        stagesHtml = `
+          <table width="100%" border="1" cellspacing="0" cellpadding="10" style="border-collapse:collapse;border-color:#16a34a;margin-bottom:14px;background-color:#f0fdf4;">
+            <tr><td style="font-weight:bold;color:#166534;font-size:14px;">${t('selfSavingTitle')}</td></tr>
+            <tr><td style="font-size:13px;">${selfMsg}</td></tr>
+          </table>
+        `;
+      } else {
+        stagesHtml = `
+          <h2 style="color:#0f766e;font-size:16px;margin:14px 0 8px;">${t('secStagesTitle')}</h2>
+          ${plan.computedStages.map((st, idx) => {
+            const statusText = st.status === 'done' ? t('statusDone') : st.status === 'active' ? t('statusActive') : t('statusPlanned');
+            const nextStage = plan.computedStages[idx + 1];
+            const nextLenderName = nextStage && !nextStage.isUnused ? escapeHtml(toEnglishDigits(nextStage.lender)) : t('nextPersonWord');
+            const narrative = st.isUnused
+              ? '✅ 0'
+              : (st.remainingAfter === 0
+                ? t('stageNarrativeDone', escapeHtml(toEnglishDigits(st.lender)), formatMoney(st.loanAmount), st.duration, formatMoney(st.paidTowardLoan))
+                : t('stageNarrativeNext', escapeHtml(toEnglishDigits(st.lender)), formatMoney(st.loanAmount), st.duration, formatMoney(st.paidTowardLoan), formatMoney(st.remainingAfter), nextLenderName));
+
+            const splitsList = (st.splits && st.splits.length > 0)
+              ? `<tr><td colspan="4" style="background-color:#f8fafc;font-size:12px;"><strong>${t('splitBtn')}:</strong> ${st.splits.map(sp => `${escapeHtml(toEnglishDigits(sp.name || '-'))}: ${formatMoney(sp.amount)}`).join(' | ')}</td></tr>`
+              : '';
+
+            return `
+              <table width="100%" border="1" cellspacing="0" cellpadding="8" style="border-collapse:collapse;border-color:#0d9488;margin-bottom:12px;background-color:#ffffff;">
+                <tr style="background-color:#f1f5f9;">
+                  <td colspan="4" style="font-weight:bold;font-size:13px;">
+                    <span style="color:#0f766e;">${t('stageWord')} ${st.index}: ${escapeHtml(toEnglishDigits(st.lender))}</span>
+                    &nbsp;|&nbsp; ${statusText}
+                    &nbsp;|&nbsp; 📅 ${st.isUnused ? '-' : `${st.startLabel} → ${st.endLabel}`}
+                  </td>
+                </tr>
+                <tr style="background-color:#f8fafc;font-size:12px;color:#475569;">
+                  <th>${t('loanAmtLbl')}</th>
+                  <th>${t('savedStageLbl')}</th>
+                  <th>${t('remNextLbl')}</th>
+                  <th>${t('durSpentLbl')}</th>
+                </tr>
+                <tr style="font-weight:bold;font-size:13px;">
+                  <td style="color:#d97706;">${formatMoney(st.loanAmount)}</td>
+                  <td style="color:#16a34a;">${formatMoney(st.paidTowardLoan)}</td>
+                  <td style="color:#2563eb;">${formatMoney(st.remainingAfter)}</td>
+                  <td>${st.isUnused ? 0 : st.duration} ${t('monthsUnit')}</td>
+                </tr>
+                <tr>
+                  <td colspan="4" style="background-color:#ccfbf1;font-size:12px;font-weight:bold;">${narrative}</td>
+                </tr>
+                ${splitsList}
+              </table>
+            `;
+          }).join('')}
+        `;
+      }
+
+      // 7. Complete Master Monthly Payment Form (with ☑/☐ Checkboxes)
+      const monthlyHtml = `
+        <h2 style="color:#0f766e;font-size:16px;margin:16px 0 8px;">${t('secMonthlyFormTitle')}</h2>
+        <table width="100%" border="1" cellspacing="0" cellpadding="7" style="border-collapse:collapse;border-color:#94a3b8;background-color:#ffffff;">
+          <tr style="background-color:#0f766e;color:#ffffff;font-size:12px;">
             <th>${t('thMIdx')}</th>
             <th>${t('thMDate')}</th>
             <th>${t('thMStage')}</th>
@@ -2310,54 +2507,47 @@
             <th>${t('thMStatus')}</th>
             <th>${t('thMNote')}</th>
           </tr>
-          ${plan.allMonthlyRows.map(r => `
-            <tr style="background:${r.isPaid ? '#dcfce7' : '#ffffff'};">
-              <td>${r.globalMonthNum}</td>
-              <td>${r.dateLabel}</td>
-              <td>${r.mode === 'self' ? '-' : r.stageIndex}</td>
-              <td>${escapeHtml(toEnglishDigits(r.lender))}</td>
-              <td>${formatMoney(r.enteredAmount)}</td>
-              <td>${formatMoney(r.cumulativeSaved)}</td>
-              <td>${formatMoney(r.remainingDebt)}</td>
-              <td style="font-size:15px;font-weight:bold;">${r.isPaid ? '☑ ' + t('paidTxtYes') : '☐ ' + t('paidTxtNo')}</td>
-              <td>${escapeHtml(toEnglishDigits(r.note))}</td>
-            </tr>
-          `).join('')}
+          ${plan.allMonthlyRows.length === 0
+            ? `<tr><td colspan="9" style="text-align:center;color:#64748b;">${plan.target <= 0 ? t('enterValuesHint') : t('noDebtNeeded')}</td></tr>`
+            : plan.allMonthlyRows.map(r => `
+              <tr style="background-color:${r.isPaid ? '#dcfce7' : (r.hasOverride ? '#fef3c7' : '#ffffff')};font-size:12px;">
+                <td style="font-weight:bold;">#${r.globalMonthNum}</td>
+                <td style="mso-number-format:'\\@';">${r.dateLabel}</td>
+                <td>${r.mode === 'self' ? '-' : `${t('stageWord')} ${r.stageIndex}`}</td>
+                <td>${escapeHtml(toEnglishDigits(r.lender))}</td>
+                <td style="font-weight:bold;">${formatMoney(r.enteredAmount)}</td>
+                <td style="color:#16a34a;font-weight:bold;">${formatMoney(r.cumulativeSaved)}</td>
+                <td style="color:#d97706;font-weight:bold;">${formatMoney(r.remainingDebt)}</td>
+                <td style="font-size:14px;font-weight:bold;color:${r.isPaid ? '#166534' : '#334155'};">${r.isPaid ? '☑ ' + t('paidTxtYes') : '☐ ' + t('paidTxtNo')}</td>
+                <td>${escapeHtml(toEnglishDigits(r.note))}</td>
+              </tr>
+            `).join('')}
         </table>
       `;
 
-      return { goalTitle, stagesSection, monthlySection, dir };
+      return headerHtml + settingsHtml + kpiHtml + statusAndInsightsHtml + chartHtml + stagesHtml + monthlyHtml;
     }
 
     function exportToWord() {
       const plan = calculatePlan();
       const dir = I18N[currentLang].dir;
-      const { goalTitle, stagesSection, monthlySection } = buildExportTablesHtml(plan, dir);
+      const bodyContent = buildFullWebsiteBodyHtml(plan);
       const html = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" dir="${dir}">
         <head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><style>
-          body { font-family: Tahoma, Arial, sans-serif; direction: ${dir}; }
-          h1, h2 { color: #0f766e; }
-          table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-          th, td { border: 1px solid #94a3b8; padding: 7px; text-align: ${dir === 'rtl' ? 'right' : 'left'}; }
+          body { font-family: Tahoma, Arial, sans-serif; direction: ${dir}; background-color: #f8fafc; color: #0f172a; }
+          th, td { text-align: ${dir === 'rtl' ? 'right' : 'left'}; }
         </style></head>
-        <body>
-          <h1>${goalTitle}</h1>
-          <p><strong>${t('lblTargetPrice')}:</strong> ${formatMoney(plan.target)} |
-             <strong>${t('lblInitialCash')}:</strong> ${formatMoney(plan.initialCash)} |
-             <strong>${t('kpiLblActualDebtNow')}:</strong> ${formatMoney(plan.actualDebtRemainingNow)}</p>
-          ${stagesSection}
-          ${monthlySection}
-        </body></html>
+        <body>${bodyContent}</body></html>
       `;
-      triggerDownload('\ufeff' + html, 'application/msword;charset=utf-8', 'debt-plan.doc');
+      triggerDownload('\ufeff' + html, 'application/msword;charset=utf-8', 'debt-plan-full.doc');
       showToast(t('toastExportedWord'));
     }
 
     function exportToExcel() {
       const plan = calculatePlan();
       const dir = I18N[currentLang].dir;
-      const { goalTitle, stagesSection, monthlySection } = buildExportTablesHtml(plan, dir);
+      const bodyContent = buildFullWebsiteBodyHtml(plan);
       const html = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40" dir="${dir}">
         <head>
@@ -2367,25 +2557,13 @@
           <x:WorksheetOptions><x:DisplayGridlines/>${dir === 'rtl' ? '<x:DisplayRightToLeft/>' : ''}</x:WorksheetOptions>
           </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
           <style>
-            body { font-family: Tahoma, Arial, sans-serif; direction: ${dir}; }
-            table { border-collapse: collapse; }
-            th, td { border: 1px solid #94a3b8; padding: 6px; mso-number-format:"\\@"; }
+            body { font-family: Tahoma, Arial, sans-serif; direction: ${dir}; color: #0f172a; }
+            th, td { text-align: ${dir === 'rtl' ? 'right' : 'left'}; vertical-align: middle; }
           </style>
         </head>
-        <body>
-          <h1>${goalTitle}</h1>
-          <table border="1" cellspacing="0" cellpadding="6">
-            <tr>
-              <th>${t('lblTargetPrice')}</th><td>${formatMoney(plan.target)}</td>
-              <th>${t('lblInitialCash')}</th><td>${formatMoney(plan.initialCash)}</td>
-              <th>${t('kpiLblActualDebtNow')}</th><td>${formatMoney(plan.actualDebtRemainingNow)}</td>
-            </tr>
-          </table>
-          ${stagesSection}
-          ${monthlySection}
-        </body></html>
+        <body>${bodyContent}</body></html>
       `;
-      triggerDownload('\ufeff' + html, 'application/vnd.ms-excel;charset=utf-8', 'debt-plan.xls');
+      triggerDownload('\ufeff' + html, 'application/vnd.ms-excel;charset=utf-8', 'debt-plan-full.xls');
       showToast(t('toastExportedExcel'));
     }
 
@@ -2403,7 +2581,6 @@
       const url = URL.createObjectURL(blob);
       lastFallbackUrl = url;
 
-      // Fallback box for strict mobile/in-app browsers
       const fb = document.getElementById('downloadFallbackBox');
       if (fb) {
         fb.classList.remove('hidden');
