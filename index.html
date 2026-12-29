@@ -1,0 +1,2329 @@
+
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Smart Debt & Purchase Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-soft: #ccfbf1;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #273449;
+      --primary: #14b8a6;
+      --primary-dark: #0d9488;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.16);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+
+    body {
+      font-family: 'Vazirmatn', 'Tahoma', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.25s, color 0.25s;
+      padding-bottom: 60px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .container { width: 100%; max-width: 1260px; margin: 0 auto; padding: 18px 16px; }
+    .hidden { display: none !important; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 10px 14px; min-height: 40px;
+      font-family: inherit; font-size: 0.87rem; font-weight: 600;
+      cursor: pointer; transition: transform 0.12s, opacity 0.2s, background 0.2s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-glass { background: rgba(255,255,255,0.2); color: #fff; }
+    .btn-glass:hover { background: rgba(255,255,255,0.3); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { opacity: 0.92; }
+    .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; min-height: 34px; font-size: 0.8rem; border-radius: 8px; }
+
+    /* Top Language & User Bar */
+    .top-utility {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .lang-switcher {
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 4px; gap: 4px; box-shadow: var(--shadow);
+    }
+    .lang-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      padding: 7px 14px; border-radius: 8px; font-family: inherit;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--primary); color: #fff; }
+
+    .user-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .user-chip {
+      display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 12px; font-size: 0.84rem; font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+
+    /* Header */
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px;
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 50%, #1d4ed8 100%);
+      color: #fff; padding: 22px 24px; border-radius: 20px;
+      box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .header-title { flex: 1; min-width: 240px; }
+    .header-title h1 { font-size: 1.42rem; font-weight: 800; margin-bottom: 4px; }
+    .header-title p { font-size: 0.9rem; opacity: 0.92; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Auth Screen */
+    .auth-wrapper {
+      max-width: 500px; width: 100%; margin: 20px auto; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 22px; padding: 26px 22px;
+      box-shadow: var(--shadow);
+    }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: var(--surface-2); padding: 5px; border-radius: 12px; margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+    .auth-tab {
+      padding: 10px; border: none; border-radius: 9px; background: transparent;
+      color: var(--text-muted); font-family: inherit; font-weight: 700; cursor: pointer;
+    }
+    .auth-tab.active { background: var(--primary); color: #fff; }
+    .auth-divider {
+      text-align: center; position: relative; margin: 18px 0; color: var(--text-muted); font-size: 0.85rem;
+    }
+    .auth-divider::before {
+      content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--border); z-index: 0;
+    }
+    .auth-divider span { position: relative; z-index: 1; background: var(--surface); padding: 0 12px; }
+
+    /* Cards & Responsive Grids */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 1.05rem; font-weight: 700; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    .plan-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .plan-controls .input-control { width: 175px; padding: 7px 10px; font-size: 0.85rem; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+
+    /* Form Controls */
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; min-width: 0; }
+    .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
+    .input-control {
+      width: 100%; min-width: 0; padding: 10px 12px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-family: inherit; font-size: 0.95rem; font-weight: 600;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .input-hint { font-size: 0.76rem; color: var(--primary); font-weight: 600; min-height: 18px; word-break: break-word; }
+
+    /* Lender Count Selector */
+    .lender-count-box {
+      margin-top: 14px; padding: 14px 16px; border-radius: 14px;
+      background: var(--primary-soft); border: 1.5px solid var(--primary);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .lender-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .lender-pill {
+      border: 1.5px solid var(--primary); background: var(--surface); color: var(--text);
+      padding: 7px 14px; border-radius: 999px; font-family: inherit;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.15s;
+    }
+    .lender-pill.active { background: var(--primary); color: #fff; }
+    .lender-custom-input {
+      width: 86px; padding: 7px 10px; border-radius: 10px;
+      border: 1.5px solid var(--primary); background: var(--surface);
+      color: var(--text); font-family: inherit; font-weight: 800; text-align: center;
+    }
+
+    /* KPI Cards */
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px; box-shadow: var(--shadow); position: relative; overflow: hidden; min-width: 0;
+    }
+    .kpi-card::before {
+      content: ''; position: absolute; top: 0; bottom: 0; width: 4px; background: var(--primary);
+      inset-inline-start: 0;
+    }
+    .kpi-card.accent::before { background: var(--accent); }
+    .kpi-card.warning::before { background: var(--warning); }
+    .kpi-card.success::before { background: var(--success); }
+    .kpi-card.danger::before { background: var(--danger); }
+
+    .kpi-label { font-size: 0.79rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+    .kpi-value { font-size: 1.22rem; font-weight: 800; word-break: break-word; }
+    .kpi-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 3px; word-break: break-word; }
+
+    .progress-wrap {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 999px; height: 11px; overflow: hidden; margin: 8px 0 4px;
+    }
+    .progress-bar {
+      height: 100%; background: linear-gradient(90deg, var(--primary), #0284c7);
+      border-radius: 999px; transition: width 0.35s ease;
+    }
+
+    /* Export Bar with Checkboxes */
+    .export-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .export-checks {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .export-cb-item {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 10px;
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      cursor: pointer; font-size: 0.85rem; font-weight: 700; user-select: none;
+    }
+    .export-cb-item input[type="checkbox"] {
+      width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;
+    }
+    .export-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-word { background: #1d4ed8; color: #fff; }
+    .btn-excel { background: #15803d; color: #fff; }
+    .btn-pdf { background: #b91c1c; color: #fff; }
+
+    /* Stage Cards */
+    .stages-list { display: flex; flex-direction: column; gap: 16px; }
+    .stage-card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+    }
+    .stage-card.status-done { border-color: var(--success); }
+    .stage-card.status-active { border-color: var(--primary); }
+    .stage-card.unused-stage { opacity: 0.55; border-style: dashed; }
+
+    .stage-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .stage-badge-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .stage-number {
+      background: var(--primary); color: #fff; font-weight: 800; font-size: 0.83rem;
+      padding: 4px 12px; border-radius: 999px;
+    }
+    .status-pill {
+      font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      cursor: pointer; border: none; font-family: inherit;
+    }
+    .status-pill.planned { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+    .status-pill.active { background: var(--warning-soft); color: var(--warning); }
+    .status-pill.done { background: var(--success-soft); color: var(--success); }
+
+    .stage-metrics {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+      margin-top: 12px; background: var(--surface-2); padding: 12px;
+      border-radius: 12px; border: 1px solid var(--border);
+    }
+    .metric-box { display: flex; flex-direction: column; min-width: 0; }
+    .metric-box span:first-child { font-size: 0.74rem; color: var(--text-muted); }
+    .metric-box span:last-child { font-size: 0.95rem; font-weight: 700; word-break: break-word; }
+
+    .payoff-formula {
+      margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+      background: var(--primary-soft); font-size: 0.87rem; font-weight: 600;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      line-height: 1.7;
+    }
+
+    .split-box {
+      margin-top: 12px; padding: 12px; border-radius: 12px;
+      background: var(--surface-2); border: 1px dashed var(--border);
+    }
+    .split-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+
+    /* Monthly Table & Real Checkboxes */
+    .table-wrap {
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border); border-radius: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 780px; }
+    th, td {
+      padding: 10px; border-bottom: 1px solid var(--border);
+      text-align: start; vertical-align: middle;
+    }
+    th { background: var(--surface-2); color: var(--text-muted); font-weight: 700; white-space: nowrap; }
+    th:first-child, td:first-child {
+      position: sticky; inset-inline-start: 0; z-index: 2;
+      background: var(--surface); border-inline-end: 1px solid var(--border);
+    }
+    th:first-child { background: var(--surface-2); z-index: 3; }
+    tr.row-paid td { background: var(--success-soft); }
+    tr.row-adjusted td:nth-child(5) input { border-color: var(--warning); background: var(--warning-soft); }
+
+    .mini-input {
+      width: 110px; padding: 7px 8px; border-radius: 8px;
+      border: 1.5px solid var(--border); background: var(--surface);
+      color: var(--text); font-family: inherit; font-weight: 700; font-size: 0.88rem;
+    }
+    .note-input {
+      min-width: 140px; width: 100%; padding: 7px 8px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-family: inherit; font-size: 0.84rem;
+    }
+
+    .cb-wrap {
+      display: inline-flex; align-items: center; gap: 8px;
+      cursor: pointer; user-select: none; white-space: nowrap; font-weight: 700; font-size: 0.83rem;
+    }
+    .cb-wrap input[type="checkbox"] {
+      width: 20px; height: 20px; accent-color: var(--success); cursor: pointer;
+    }
+    .print-cb { display: none; font-size: 1.1rem; font-weight: 700; }
+
+    /* Chart */
+    .chart-box { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .bar-chart {
+      display: flex; align-items: flex-end; gap: 12px; min-height: 205px;
+      padding: 18px 8px 8px; border-bottom: 2px solid var(--border);
+    }
+    .bar-col { flex: 1; min-width: 68px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .bar-stack {
+      width: 42px; height: 140px; background: var(--surface-2);
+      border-radius: 10px 10px 4px 4px; overflow: hidden;
+      display: flex; flex-direction: column-reverse; border: 1px solid var(--border);
+    }
+    .bar-own { background: linear-gradient(180deg, #10b981, #059669); transition: height 0.35s; }
+    .bar-debt { background: linear-gradient(180deg, #f59e0b, #d97706); transition: height 0.35s; }
+    .bar-label { font-size: 0.76rem; font-weight: 700; text-align: center; }
+    .bar-sub { font-size: 0.7rem; color: var(--text-muted); text-align: center; }
+    .legend { display: flex; gap: 16px; font-size: 0.82rem; margin-top: 10px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 4px; }
+
+    /* Alerts */
+    .alert {
+      padding: 14px 16px; border-radius: 12px; font-size: 0.9rem; font-weight: 600;
+      margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .alert-success { background: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
+    .alert-warning { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning); }
+    .alert-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 20px; background: #0f172a; color: #fff;
+      padding: 10px 18px; border-radius: 10px; font-size: 0.88rem; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25); opacity: 0; transform: translateY(15px);
+      pointer-events: none; transition: all 0.25s; z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stage-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 12px 10px; }
+      .card, .stage-card { padding: 14px; border-radius: 14px; }
+      .header { padding: 16px 14px; border-radius: 16px; }
+      .header-title h1 { font-size: 1.18rem; }
+      .header-title p { font-size: 0.82rem; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1; }
+
+      .top-utility { justify-content: center; }
+      .user-tools { width: 100%; justify-content: space-between; }
+      .user-chip { flex: 1; justify-content: space-between; }
+
+      .grid-4 { grid-template-columns: 1fr; gap: 10px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kpi-grid .kpi-card:last-child { grid-column: 1 / -1; }
+      .kpi-value { font-size: 1.1rem; }
+
+      .export-bar { padding: 12px; }
+      .export-buttons { width: 100%; }
+      .export-buttons .btn { flex: 1; }
+
+      .plan-controls { width: 100%; }
+      .plan-controls .input-control { width: 100%; flex: 1 1 140px; }
+
+      .input-control, .mini-input, .note-input, select, .lender-custom-input {
+        font-size: 16px !important;
+      }
+    }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .no-print, .btn, .top-utility, .export-bar { display: none !important; }
+      .card, .stage-card, .kpi-card { box-shadow: none; break-inside: avoid; }
+      .mini-input, .note-input, .input-control { border: none; background: transparent; padding: 0; }
+      .table-wrap { border: none; overflow: visible; }
+      table { min-width: 100%; }
+      th:first-child, td:first-child { position: static; }
+      .month-cb { display: none !important; }
+      .print-cb { display: inline !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Language & User Bar -->
+    <div class="top-utility no-print">
+      <div class="lang-switcher">
+        <button class="lang-btn" id="lang-ckb" onclick="setLanguage('ckb')">کوردی</button>
+        <button class="lang-btn" id="lang-ar" onclick="setLanguage('ar')">العربية</button>
+        <button class="lang-btn" id="lang-en" onclick="setLanguage('en')">English</button>
+      </div>
+
+      <div class="user-tools">
+        <div class="user-chip hidden" id="userBadge"></div>
+        <button class="btn btn-outline btn-sm" onclick="toggleTheme()" id="themeBtn">🌙</button>
+      </div>
+    </div>
+
+    <!-- AUTH SCREEN -->
+    <section id="authView" class="auth-wrapper hidden">
+      <div style="text-align:center; margin-bottom:18px;">
+        <h2 id="authTitle" style="font-size:1.3rem; font-weight:800; margin-bottom:4px;"></h2>
+        <p id="authSubtitle" style="font-size:0.86rem; color:var(--text-muted);"></p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')"></button>
+        <button class="auth-tab" id="tabSignupBtn" onclick="switchAuthTab('signup')"></button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label id="lblLoginUser"></label>
+          <input type="text" id="loginUsername" class="input-control" required />
+        </div>
+        <div class="form-group">
+          <label id="lblLoginPass"></label>
+          <input type="password" id="loginPassword" class="input-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;" id="btnLoginSubmit"></button>
+      </form>
+
+      <form id="signupForm" class="hidden" onsubmit="handleSignup(event)">
+        <div class="form-group">
+          <label id="lblSignName"></label>
+          <input type="text" id="signupFullName" class="input-control" required />
+        </div>
+        <div class="form-group">
+          <label id="lblSignUser"></label>
+          <input type="text" id="signupUsername" class="input-control" required />
+        </div>
+        <div class="form-group">
+          <label id="lblSignPass"></label>
+          <input type="password" id="signupPassword" class="input-control" minlength="4" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;" id="btnSignupSubmit"></button>
+      </form>
+
+      <div class="auth-divider"><span id="lblOr"></span></div>
+
+      <button class="btn btn-outline" style="width:100%;" onclick="enterAsGuest()" id="btnGuestEnter"></button>
+      <p id="guestHint" style="font-size:0.78rem; color:var(--text-muted); text-align:center; margin-top:8px;"></p>
+    </section>
+
+    <!-- MAIN APP -->
+    <main id="appView" class="hidden">
+      <header class="header">
+        <div class="header-title">
+          <h1 id="hdrTitle"></h1>
+          <p id="hdrSub"></p>
+        </div>
+        <div class="header-actions no-print">
+          <button class="btn btn-glass" onclick="loadDefaultExample()" id="btnExample"></button>
+          <button class="btn btn-glass" onclick="copySummary()" id="btnCopy"></button>
+        </div>
+      </header>
+
+      <!-- Export Bar with Checkboxes + Quick Buttons -->
+      <div class="export-bar no-print">
+        <div class="export-checks">
+          <span style="font-weight:700; font-size:0.9rem;" id="exportTitle"></span>
+          <label class="export-cb-item"><input type="checkbox" id="chkExpWord" checked /> <span>Word (.doc)</span></label>
+          <label class="export-cb-item"><input type="checkbox" id="chkExpExcel" checked /> <span>Excel (.csv)</span></label>
+          <label class="export-cb-item"><input type="checkbox" id="chkExpPdf" /> <span>PDF</span></label>
+          <button class="btn btn-primary btn-sm" onclick="exportSelectedFormats()" id="btnExportSelected"></button>
+        </div>
+        <div class="export-buttons">
+          <button class="btn btn-word btn-sm" onclick="exportToWord()">📄 Word</button>
+          <button class="btn btn-excel btn-sm" onclick="exportToExcel()">📊 Excel</button>
+          <button class="btn btn-pdf btn-sm" onclick="printPdfPage()">📕 PDF</button>
+        </div>
+      </div>
+
+      <div id="liveAccountBanner"></div>
+
+      <!-- Main Settings -->
+      <section class="card">
+        <div class="card-title">
+          <span id="secSettingsTitle"></span>
+          <div class="plan-controls no-print">
+            <input type="text" id="planName" class="input-control" oninput="handleGlobalChange()" />
+            <button class="btn btn-outline btn-sm" onclick="saveNamedPlan()" id="btnSavePlan"></button>
+            <select id="savedPlansSelect" class="input-control" onchange="loadNamedPlan(this.value)"></select>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="form-group">
+            <label for="goalItemName" id="lblGoalItem"></label>
+            <input type="text" id="goalItemName" class="input-control" oninput="handleGlobalChange()" />
+          </div>
+
+          <div class="form-group">
+            <label for="currencyUnit" id="lblCurrency"></label>
+            <select id="currencyUnit" class="input-control" onchange="handleGlobalChange()">
+              <option value="USD" id="optUsd"></option>
+              <option value="IQD" id="optIqd"></option>
+              <option value="EUR" id="optEur"></option>
+              <option value="GBP" id="optGbp"></option>
+            </select>
+            <div class="input-hint" id="unitHint"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="targetPrice" id="lblTargetPrice"></label>
+            <input type="number" id="targetPrice" class="input-control" min="0" step="0.01" oninput="handleGlobalChange()" />
+            <div class="input-hint" id="targetHint"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="initialCash" id="lblInitialCash"></label>
+            <input type="number" id="initialCash" class="input-control" min="0" step="0.01" oninput="handleGlobalChange()" />
+            <div class="input-hint" id="cashHint"></div>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-top:8px;">
+          <div class="form-group">
+            <label for="monthlySaving" id="lblMonthlySaving"></label>
+            <input type="number" id="monthlySaving" class="input-control" min="0" step="0.01" oninput="handleGlobalChange()" />
+            <div class="input-hint" id="savingHint"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="startDate" id="lblStartDate"></label>
+            <input type="month" id="startDate" class="input-control" oninput="handleGlobalChange()" />
+          </div>
+
+          <div class="form-group">
+            <label for="autoStepMonths" id="lblAutoMonths"></label>
+            <input type="number" id="autoStepMonths" class="input-control" min="1" max="120" value="6" />
+          </div>
+
+          <div class="form-group" style="justify-content:flex-end;">
+            <button class="btn btn-accent" style="width:100%;" onclick="autoCompleteRemaining()" id="btnAutoComplete"></button>
+          </div>
+        </div>
+
+        <!-- How many people do you borrow from? -->
+        <div class="lender-count-box no-print">
+          <div style="font-weight:700; font-size:0.93rem;" id="lblLenderCount"></div>
+          <div class="lender-pills">
+            <button type="button" class="lender-pill" id="pill-0" onclick="setLenderCount(0)"></button>
+            <button type="button" class="lender-pill" id="pill-1" onclick="setLenderCount(1)"></button>
+            <button type="button" class="lender-pill" id="pill-2" onclick="setLenderCount(2)"></button>
+            <button type="button" class="lender-pill" id="pill-3" onclick="setLenderCount(3)"></button>
+            <button type="button" class="lender-pill" id="pill-4" onclick="setLenderCount(4)"></button>
+            <input type="number" id="customLenderCount" class="lender-custom-input" min="0" max="30" onchange="setLenderCount(this.value)" />
+          </div>
+        </div>
+      </section>
+
+      <!-- KPI Summary -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiLblInitialLoan"></div>
+          <div class="kpi-value" id="kpiInitialLoan">0</div>
+          <div class="kpi-sub" id="kpiInitialLoanSub"></div>
+        </div>
+
+        <div class="kpi-card danger">
+          <div class="kpi-label" id="kpiLblActualDebtNow"></div>
+          <div class="kpi-value" id="kpiActualDebtNow">0</div>
+          <div class="kpi-sub" id="kpiActualPaidSub"></div>
+        </div>
+
+        <div class="kpi-card accent">
+          <div class="kpi-label" id="kpiLblFinalDebt"></div>
+          <div class="kpi-value" id="kpiFinalDebt">0</div>
+          <div class="kpi-sub" id="kpiFinalDebtSub"></div>
+        </div>
+
+        <div class="kpi-card warning">
+          <div class="kpi-label" id="kpiLblDuration"></div>
+          <div class="kpi-value" id="kpiTotalDuration">0</div>
+          <div class="kpi-sub" id="kpiEndDate">-</div>
+        </div>
+
+        <div class="kpi-card success">
+          <div class="kpi-label" id="kpiLblOwnership"></div>
+          <div class="kpi-value" id="kpiOwnershipPct">0%</div>
+          <div class="progress-wrap"><div class="progress-bar" id="kpiProgressBar" style="width:0%;"></div></div>
+        </div>
+      </section>
+
+      <div id="statusBanner"></div>
+
+      <!-- Chart & Insights -->
+      <section class="grid-2">
+        <div class="card">
+          <div class="card-title"><span id="secChartTitle"></span></div>
+          <div class="chart-box"><div class="bar-chart" id="barChart"></div></div>
+          <div class="legend">
+            <div class="legend-item"><span class="dot" style="background:#10b981;"></span> <span id="legOwn"></span></div>
+            <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span> <span id="legDebt"></span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span id="secInsightsTitle"></span></div>
+          <div id="smartInsights" style="display:flex; flex-direction:column; gap:10px; font-size:0.9rem;"></div>
+        </div>
+      </section>
+
+      <!-- Stages -->
+      <section class="card">
+        <div class="card-title">
+          <span id="secStagesTitle"></span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+            <button class="btn btn-outline btn-sm" onclick="setLenderCount(0)" id="btnClearStages"></button>
+            <button class="btn btn-primary btn-sm" onclick="addStage()" id="btnAddStage"></button>
+          </div>
+        </div>
+        <div class="stages-list" id="stagesList"></div>
+      </section>
+
+      <!-- Master Monthly Form with Real Checkboxes -->
+      <section class="card" id="monthlyFormSection">
+        <div class="card-title">
+          <div>
+            <span id="secMonthlyFormTitle"></span>
+            <p id="secMonthlyFormSub" style="font-size:0.82rem; color:var(--text-muted); font-weight:500; margin-top:2px;"></p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+            <button class="btn btn-word btn-sm" onclick="exportToWord()">Word</button>
+            <button class="btn btn-excel btn-sm" onclick="exportToExcel()">Excel</button>
+            <button class="btn btn-pdf btn-sm" onclick="printPdfPage()">PDF</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="thMIdx"></th>
+                <th id="thMDate"></th>
+                <th id="thMStage"></th>
+                <th id="thMLender"></th>
+                <th id="thMAmount"></th>
+                <th id="thMCum"></th>
+                <th id="thMRem"></th>
+                <th>
+                  <label class="cb-wrap">
+                    <input type="checkbox" id="chkAllMonths" class="no-print" onchange="toggleAllMonthsPaid(this.checked)" />
+                    <span id="thMStatusTxt"></span>
+                  </label>
+                </th>
+                <th id="thMNote"></th>
+              </tr>
+            </thead>
+            <tbody id="masterMonthlyBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ======================== TRANSLATIONS (CKB, AR, EN) ========================
+    const I18N = {
+      ckb: {
+        dir: 'rtl',
+        pageTitle: 'سیستەمی زیرەکی قەرز و کڕینی گشتی',
+        authTitle: 'بەخێربێیت بۆ سیستەمی قەرز و پلاندانان',
+        authSubtitle: 'هەژمار دروست بکە بۆ ئەوەی هەرکات گەڕایتەوە بزانیت چەند قەرزت ماوە، یان بەبێ هەژمار بەردەوام بە',
+        tabLogin: 'چوونەژوورەوە',
+        tabSignup: 'هەژماری نوێ',
+        lblLoginUser: 'ناوی بەکارهێنەر یان ئیمەیڵ',
+        lblLoginPass: 'وشەی نهێنی',
+        btnLoginSubmit: 'چوونەژوورەوە',
+        lblSignName: 'ناوی تەواو',
+        lblSignUser: 'ناوی بەکارهێنەر',
+        lblSignPass: 'وشەی نهێنی (لانیکەم ٤ پیت)',
+        btnSignupSubmit: 'دروستکردنی هەژمار',
+        orText: 'یان',
+        btnGuestEnter: '🚀 بەردەوامبوون بەبێ هەژمار (میوان)',
+        guestHint: 'تەنانەت بەبێ هەژمار دەتوانیت فۆرمی مانگانە پڕ بکەیتەوە و بە Word و Excel و PDF دایبەزێنیت',
+        hdrTitle: 'سیستەمی پلاندانەری قەرز و کڕین',
+        hdrSub: 'دیاری بکە لە هیچ کەس یان ١ یان ٢ یان زیاتر قەرز دەکەیت و بە Checkbox هەموو مانگەکان تۆمار بکە',
+        btnExample: '✨ نموونەی ٣٠,٠٠٠$',
+        btnCopy: '📋 کۆپی',
+        exportTitle: '📥 هەڵبژاردنی فۆرمات بۆ دەرکردن:',
+        btnExportSelected: '⬇️ دەرکردنی هەڵبژێردراوەکان',
+        toastSelectOne: 'تکایە لانیکەم یەک فۆرم هەڵبژێرە (Word / Excel / PDF)',
+        guestBadge: '👤 میوان (بەبێ هەژمار)',
+        btnOpenAuth: '🔐 چوونەژوورەوە / هەژمار',
+        btnLogout: '🚪 دەرچوون',
+        btnDeleteAcc: '🗑️ سڕینەوە',
+        confirmDeleteAcc: 'ئایا دڵنیایت دەتەوێت هەژمارەکەت و هەموو داتاکانت بسڕیتەوە؟',
+        secSettingsTitle: '⚙️ زانیارییە سەرەکییەکانی ئامانجەکەت',
+        planPlaceholder: 'ناوی پلان بنووسە...',
+        btnSavePlan: '💾 پاشەکەوت',
+        savedPlansDefault: '-- پلانە خەزنکراوەکان --',
+        lblGoalItem: 'ناوی شتومەک یان ئامانج',
+        defaultGoalItem: 'ئامانجی کڕین (ئۆتۆمبێل / خانوو / پڕۆژە...)',
+        lblCurrency: 'دراو (ستاندارد)',
+        optUsd: 'دۆلاری ئەمریکی ($ - USD)',
+        optIqd: 'دیناری عێراقی (دینار - IQD)',
+        optEur: 'یۆرۆ (€ - EUR)',
+        optGbp: 'پاوەندی بەریتانی (£ - GBP)',
+        hintUSD: 'ستاندارد: ١ دۆلار = ١٠٠ سەنت (نموونە: 1، 100، 0.50، 30000)',
+        hintEUR: 'ستاندارد: ١ یۆرۆ = ١٠٠ سەنت (نموونە: 1، 100، 0.50، 25000)',
+        hintGBP: 'ستاندارد: ١ پاوەند = ١٠٠ پێنس (نموونە: 1، 100، 0.50، 20000)',
+        hintIQD: 'ستاندارد: بە دیناری تەواو (نموونە: 1، 1000، 25000، 15000000)',
+        lblTargetPrice: 'نرخی تەواوی ئامانج',
+        lblInitialCash: 'پارەی بەردەستی ئێستات',
+        lblMonthlySaving: 'توانای پاشەکەوتی مانگانە',
+        lblStartDate: 'بەرواری دەستپێک',
+        lblAutoMonths: 'ماوەی پێشنیارکراو (مانگ)',
+        btnAutoComplete: '⚡ تەواوکردنی خۆکار تا سفر',
+        lblLenderCount: '🤝 لە چەند کەس قەرز دەکەیت؟ (بە دڵی خۆت دیاری بکە):',
+        pillZero: 'هیچ کەس (0)',
+        pillCount: (n) => `${n} کەس`,
+        kpiLblInitialLoan: 'کورتهێنان / یەکەم قەرز',
+        kpiLblActualDebtNow: 'ماوەی ڕاستەقینە (ئێستا)',
+        kpiLblFinalDebt: 'قەرزی ماوە لە کۆتایی پلان',
+        kpiLblDuration: 'کۆی ماوەی پلان',
+        kpiLblOwnership: 'ڕێژەی موڵکیەتی خۆت',
+        secChartTitle: '📊 گەشەی پشکی خۆت بەرامبەر قەرز',
+        legOwn: 'پشکی پارەی خۆت',
+        legDebt: 'کورتهێنان / قەرزی ماوە',
+        secInsightsTitle: '💡 شیکردنەوە و ئامۆژگاری',
+        secStagesTitle: '🪜 قۆناغەکانی قەرزکردن و دانەوە',
+        btnClearStages: '🔄 هیچ کەس (0)',
+        btnAddStage: '➕ زیادکردنی کەسێکی تر',
+        secMonthlyFormTitle: '📋 فۆرمی پارەدانی مانگانە (بە Checkbox تۆمار بکە)',
+        secMonthlyFormSub: 'بۆ هەر مانگێک بڕی ڕاستەقینە بنووسە و نیشانەی Checkbox (☑) دابنێ، هەمان Checkbox لە Word و Excel و PDFـیش دەردەکەوێت.',
+        thMIdx: 'مانگ',
+        thMDate: 'بەروار',
+        thMStage: 'قۆناغ',
+        thMLender: 'سەرچاوە / کەس',
+        thMAmount: 'بڕی پارەی ئەم مانگە',
+        thMCum: 'کۆکراوەی قۆناغ',
+        thMRem: 'ماوە بۆ تەواوبوون',
+        thMStatus: 'باری پارەدان (Checkbox)',
+        thMNote: 'تێبینی (نموونە: کێشەی ئەم مانگە)',
+        paidTxtYes: 'دراوەتەوە',
+        paidTxtNo: 'نەدراوە',
+        selfSavingTitle: '🙋‍♂️ پلان بێ قەرز (لە هیچ کەس قەرز ناکەیت)',
+        selfSavingLabel: 'پاشەکەوتی خۆت',
+        selfSavingMsg: (need, monthly, durTxt) => `لە هیچ کەس قەرز ناکەیت. تەنیا پێویستت بە کۆکردنەوەی <strong>${need}</strong> هەیە؛ بە پاشەکەوتی مانگانەی <strong>${monthly}</strong> لە ماوەی <strong>${durTxt}</strong> بە تەواوی دەگەیتە ئامانجەکەت!`,
+        stageWord: 'قۆناغی',
+        lenderWord: 'کەس',
+        defaultLenders: ['کەسی یەکەم', 'کەسی دووەم', 'کەسی سێیەم', 'کەسی چوارەم'],
+        lenderLbl: 'ناوی قەرزدەر',
+        durLbl: 'ماوەی قەرز (مانگ)',
+        customMonthLbl: 'پاشەکەوتی مانگانە لەم ماوەیە (بەتاڵ = گشتی)',
+        extraLbl: 'پارەی زیادە / پاداشت',
+        loanAmtLbl: 'بڕی قەرزی ئەم قۆناغە',
+        savedStageLbl: 'ئامادەکراو لە پاشەکەوت',
+        remNextLbl: 'قەرزی نوێی پێویست بۆ داهاتوو',
+        durSpentLbl: 'ماوەی قەرز',
+        deleteBtn: '🗑️ سڕینەوە',
+        splitBtn: '👥 دابەشکردن لەسەر چەند کەسێک لەم قۆناغەدا',
+        splitAddBtn: '➕ کەسێکی تر بۆ ئەم قۆناغە',
+        splitNamePh: 'ناوی کەس (نموونە: ئەحمەد)',
+        splitAmtPh: 'بڕی قەرز',
+        splitMatchOk: '✅ تەواوی قەرزی ئەم قۆناغە دابەشکراوە',
+        splitMatchDiff: (diff) => `⚠️ جیاوازی ماوە بۆ دابەشکردن: ${diff}`,
+        statusPlanned: '📅 پلاندانراو',
+        statusActive: '⏳ قەرزی ئێستا',
+        statusDone: '✅ تەواوبووە',
+        monthsUnit: 'مانگ',
+        yearsUnit: 'ساڵ',
+        andWord: 'و',
+        iqdUnit: 'دینار',
+        noDebtNeeded: 'پێویستت بە قەرز نییە',
+        paidSoFarPrefix: 'تائێستا ئامادەکراوە:',
+        debtZeroSub: '✅ بە تەواوی سفر دەبێتەوە',
+        debtNeedMoreSub: 'قەرزێکی تر پێویستە',
+        nextPersonWord: 'کەسی داهاتوو',
+        stageNarrativeNext: (lender, loan, dur, saved, rem, nextLender) =>
+          `🔄 لە <strong>${lender}</strong> بڕی <strong>${loan}</strong> قەرز دەکەیت بۆ ماوەی <strong>${dur} مانگ</strong> ← لەم ماوەیەدا <strong>${saved}</strong> ئامادە دەکەیت ← بۆ دانەوەی ${lender}: <strong>${saved}</strong>ی خۆت + <strong>${rem}</strong> قەرزی نوێ لە <strong>${nextLender}</strong>.`,
+        stageNarrativeDone: (lender, loan, dur, saved) =>
+          `🎯 لە <strong>${lender}</strong> بڕی <strong>${loan}</strong> قەرز دەکەیت بۆ ماوەی <strong>${dur} مانگ</strong> ← <strong>${saved}</strong> ئامادە دەکەیت و هەموو قەرزەکان بە تەواوی دەدرێنەوە!`,
+        bannerWelcomeUser: 'بەخێربێیتەوە',
+        bannerCurrentDebt: 'ماوەی ڕاستەقینەی ئێستات:',
+        bannerPaidMonths: 'مانگی تۆمارکراو:',
+        bannerAllDone: '🎉 پیرۆزە! بەپێی پلانەکە ئامانجەکەت بە تەواوی بەدەست دێت و هیچ قەرزێک نامێنێت.',
+        bannerShortage: '⏳ دوای ئەم قەرزانە هێشتا ئەم بڕە ماوەتەوە:',
+        bannerNoSaving: '⚠️ پاشەکەوتی مانگانە سفرە! بڕی پاشەکەوت بنووسە.',
+        toastSaved: 'پاشەکەوت کرا!',
+        toastCopied: 'کورتەی پلان کۆپی کرا!',
+        toastWrongAuth: 'ناوی بەکارهێنەر یان وشەی نهێنی هەڵەیە!',
+        toastUserExists: 'ئەم ناوی بەکارهێنەرە پێشتر تۆمار کراوە!',
+        toastSignupDone: 'هەژمارەکەت بە سەرکەوتوویی دروست کرا!',
+        toastExportedWord: 'فایلی Word ئامادە کرا!',
+        toastExportedExcel: 'فایلی Excel ئامادە کرا!',
+        resetMonthTip: 'گەڕاندنەوە بۆ بڕی بنەڕەتی'
+      },
+      ar: {
+        dir: 'rtl',
+        pageTitle: 'نظام تخطيط الديون والشراء الذكي',
+        authTitle: 'مرحباً بك في نظام إدارة الديون والأهداف',
+        authSubtitle: 'أنشئ حساباً لمعرفة المبلغ المتبقي عليك عند تسجيل الدخول لاحقاً، أو ادخل كضيف مباشرة',
+        tabLogin: 'تسجيل الدخول',
+        tabSignup: 'إنشاء حساب جديد',
+        lblLoginUser: 'اسم المستخدم أو البريد',
+        lblLoginPass: 'كلمة المرور',
+        btnLoginSubmit: 'دخول',
+        lblSignName: 'الاسم الكامل',
+        lblSignUser: 'اسم المستخدم',
+        lblSignPass: 'كلمة المرور (4 أحرف على الأقل)',
+        btnSignupSubmit: 'إنشاء الحساب',
+        orText: 'أو',
+        btnGuestEnter: '🚀 المتابعة بدون حساب (ضيف)',
+        guestHint: 'حتى بدون حساب يمكنك استخدام النموذج الشهري والتصدير إلى Word و Excel و PDF',
+        hdrTitle: 'نظام تخطيط الديون والشراء العام',
+        hdrSub: 'حدد عدد الأشخاص الذين ستقترض منهم وسجّل كل شهر عبر Checkbox مع تصدير Word و Excel و PDF',
+        btnExample: '✨ مثال $30,000',
+        btnCopy: '📋 نسخ الملخص',
+        exportTitle: '📥 اختر صيغ التصدير:',
+        btnExportSelected: '⬇️ تصدير المحدد',
+        toastSelectOne: 'يرجى تحديد صيغة واحدة على الأقل (Word / Excel / PDF)',
+        guestBadge: '👤 ضيف (بدون حساب)',
+        btnOpenAuth: '🔐 تسجيل الدخول / حساب',
+        btnLogout: '🚪 خروج',
+        btnDeleteAcc: '🗑️ حذف الحساب',
+        confirmDeleteAcc: 'هل أنت متأكد من حذف حسابك وجميع بياناتك؟',
+        secSettingsTitle: '⚙️ البيانات الأساسية للهدف',
+        planPlaceholder: 'اسم الخطة...',
+        btnSavePlan: '💾 حفظ',
+        savedPlansDefault: '-- الخطط المحفوظة --',
+        lblGoalItem: 'اسم الغرض أو الهدف',
+        defaultGoalItem: 'هدف الشراء (سيارة / منزل / مشروع...)',
+        lblCurrency: 'العملة القياسية',
+        optUsd: 'الدولار الأمريكي ($ - USD)',
+        optIqd: 'الدينار العراقي (د.ع - IQD)',
+        optEur: 'اليورو (€ - EUR)',
+        optGbp: 'الجنيه الإسترليني (£ - GBP)',
+        hintUSD: '1 دولار = 100 سنت (مثال: 1، 100، 0.50، 30000)',
+        hintEUR: '1 يورو = 100 سنت (مثال: 1، 100، 0.50، 25000)',
+        hintGBP: '1 باوند = 100 بنس (مثال: 1، 100، 0.50، 20000)',
+        hintIQD: 'بالدينار مباشرة (مثال: 1، 1000، 25000، 15000000)',
+        lblTargetPrice: 'السعر الإجمالي للهدف',
+        lblInitialCash: 'المبلغ المتوفر لديك حالياً',
+        lblMonthlySaving: 'الادخار الشهري المتوقع',
+        lblStartDate: 'تاريخ البدء',
+        lblAutoMonths: 'المدة المقترحة للإكمال (أشهر)',
+        btnAutoComplete: '⚡ إكمال تلقائي حتى الصفر',
+        lblLenderCount: '🤝 من كم شخص ستقترض؟ (اختر العدد بحرية):',
+        pillZero: 'لا أحد (0)',
+        pillCount: (n) => n === 1 ? 'شخص 1' : `${n} أشخاص`,
+        kpiLblInitialLoan: 'المبلغ الناقص / أول قرض',
+        kpiLblActualDebtNow: 'المتبقي الفعلي الآن',
+        kpiLblFinalDebt: 'المتبقي بنهاية الخطة',
+        kpiLblDuration: 'إجمالي المدة المخططة',
+        kpiLblOwnership: 'نسبة تملكك للهدف',
+        secChartTitle: '📊 نمو حصتك مقابل المتبقي',
+        legOwn: 'حصتك المدفوعة',
+        legDebt: 'المتبقي / الدين',
+        secInsightsTitle: '💡 تحليلات ونصائح ذكية',
+        secStagesTitle: '🪜 مراحل الاقتراض والسداد',
+        btnClearStages: '🔄 لا أحد (0)',
+        btnAddStage: '➕ إضافة شخص آخر',
+        secMonthlyFormTitle: '📋 نموذج الدفع الشهري (باستخدام Checkbox)',
+        secMonthlyFormSub: 'عدّل المبلغ الفعلي لأي شهر وضع علامة Checkbox (☑)، وستظهر المربعات أيضاً في ملفات Word و Excel و PDF.',
+        thMIdx: 'الشهر',
+        thMDate: 'التاريخ',
+        thMStage: 'المرحلة',
+        thMLender: 'المصدر / الشخص',
+        thMAmount: 'مبلغ هذا الشهر',
+        thMCum: 'المتجمع بالمرحلة',
+        thMRem: 'المتبقي',
+        thMStatus: 'حالة الدفع (Checkbox)',
+        thMNote: 'ملاحظات (مثلاً: ظرف مالي)',
+        paidTxtYes: 'مدفوع',
+        paidTxtNo: 'غير مدفوع',
+        selfSavingTitle: '🙋‍♂️ خطة بدون ديون (لا تقترض من أحد)',
+        selfSavingLabel: 'ادخارك الذاتي',
+        selfSavingMsg: (need, monthly, durTxt) => `لن تقترض من أحد. تحتاج فقط لادخار <strong>${need}</strong>؛ وبادخار <strong>${monthly}</strong> شهرياً ستصل إلى هدفك خلال <strong>${durTxt}</strong>!`,
+        stageWord: 'المرحلة',
+        lenderWord: 'الشخص',
+        defaultLenders: ['الشخص الأول', 'الشخص الثاني', 'الشخص الثالث', 'الشخص الرابع'],
+        lenderLbl: 'اسم المُقرض',
+        durLbl: 'مدة القرض (أشهر)',
+        customMonthLbl: 'ادخار هذه المرحلة شهرياً (فارغ = العام)',
+        extraLbl: 'مبلغ إضافي / مكافأة',
+        loanAmtLbl: 'مبلغ قرض المرحلة',
+        savedStageLbl: 'المدخر بهذه المرحلة',
+        remNextLbl: 'القرض الجديد المطلوب لاحقاً',
+        durSpentLbl: 'المدة المستغرقة',
+        deleteBtn: '🗑️ حذف',
+        splitBtn: '👥 تقسيم هذه المرحلة على أكثر من شخص',
+        splitAddBtn: '➕ إضافة شخص لهذه المرحلة',
+        splitNamePh: 'اسم الشخص',
+        splitAmtPh: 'المبلغ',
+        splitMatchOk: '✅ تم تغطية كامل مبلغ المرحلة',
+        splitMatchDiff: (diff) => `⚠️ الفرق المتبقي للتغطية: ${diff}`,
+        statusPlanned: '📅 مخطط',
+        statusActive: '⏳ قرض حالي',
+        statusDone: '✅ مكتمل',
+        monthsUnit: 'شهر',
+        yearsUnit: 'سنة',
+        andWord: 'و',
+        iqdUnit: 'د.ع',
+        noDebtNeeded: 'لا تحتاج إلى قرض',
+        paidSoFarPrefix: 'المدفوع حتى الآن:',
+        debtZeroSub: '✅ يصل الدين إلى الصفر',
+        debtNeedMoreSub: 'يحتاج إلى مرحلة إضافية',
+        nextPersonWord: 'الشخص التالي',
+        stageNarrativeNext: (lender, loan, dur, saved, rem, nextLender) =>
+          `🔄 تقترض من <strong>${lender}</strong> مبلغ <strong>${loan}</strong> لمدة <strong>${dur} شهر</strong> ← تدخر <strong>${saved}</strong> ← لسداد ${lender}: <strong>${saved}</strong> منك + <strong>${rem}</strong> قرض جديد من <strong>${nextLender}</strong>.`,
+        stageNarrativeDone: (lender, loan, dur, saved) =>
+          `🎯 تقترض من <strong>${lender}</strong> مبلغ <strong>${loan}</strong> لمدة <strong>${dur} شهر</strong> ← تدخر <strong>${saved}</strong> ويتم سداد الديون بالكامل!`,
+        bannerWelcomeUser: 'أهلاً بعودتك',
+        bannerCurrentDebt: 'المتبقي الفعلي عليك الآن:',
+        bannerPaidMonths: 'الأشهر المسددة:',
+        bannerAllDone: '🎉 ممتاز! وفقاً للخطة سيتم سداد كامل الديون.',
+        bannerShortage: '⏳ لا يزال هناك مبلغ متبقٍ بعد المراحل الحالية:',
+        bannerNoSaving: '⚠️ الادخار الشهري صفر! يرجى إدخال مبلغ الادخار.',
+        toastSaved: 'تم الحفظ بنجاح!',
+        toastCopied: 'تم نسخ ملخص الخطة!',
+        toastWrongAuth: 'اسم المستخدم أو كلمة المرور غير صحيحة!',
+        toastUserExists: 'اسم المستخدم مسجل مسبقاً!',
+        toastSignupDone: 'تم إنشاء الحساب بنجاح!',
+        toastExportedWord: 'تم تنزيل ملف Word!',
+        toastExportedExcel: 'تم تنزيل ملف Excel!',
+        resetMonthTip: 'إرجاع للقيمة الافتراضية'
+      },
+      en: {
+        dir: 'ltr',
+        pageTitle: 'Smart Debt & Purchase Planner',
+        authTitle: 'Welcome to Debt & Goal Planner',
+        authSubtitle: 'Sign up or log in to track your remaining debt anytime, or continue directly as a guest',
+        tabLogin: 'Log In',
+        tabSignup: 'Sign Up',
+        lblLoginUser: 'Username or Email',
+        lblLoginPass: 'Password',
+        btnLoginSubmit: 'Log In',
+        lblSignName: 'Full Name',
+        lblSignUser: 'Username',
+        lblSignPass: 'Password (min 4 chars)',
+        btnSignupSubmit: 'Create Account',
+        orText: 'OR',
+        btnGuestEnter: '🚀 Continue as Guest (No Login)',
+        guestHint: 'Even as a guest you can use the Monthly Tracking Form and export to Word, Excel & PDF',
+        hdrTitle: 'Debt & Purchase Rollover Planner',
+        hdrSub: 'Choose how many people to borrow from, check off each month with Checkboxes, and export to Word, Excel & PDF',
+        btnExample: '✨ $30,000 Sample',
+        btnCopy: '📋 Copy Summary',
+        exportTitle: '📥 Choose formats to export:',
+        btnExportSelected: '⬇️ Export Selected',
+        toastSelectOne: 'Please check at least one format (Word / Excel / PDF)',
+        guestBadge: '👤 Guest Mode',
+        btnOpenAuth: '🔐 Log In / Sign Up',
+        btnLogout: '🚪 Log Out',
+        btnDeleteAcc: '🗑️ Delete Account',
+        confirmDeleteAcc: 'Are you sure you want to permanently delete your account and data?',
+        secSettingsTitle: '⚙️ Core Goal Settings',
+        planPlaceholder: 'Plan name...',
+        btnSavePlan: '💾 Save',
+        savedPlansDefault: '-- Saved Plans --',
+        lblGoalItem: 'Item or Goal Name',
+        defaultGoalItem: 'Purchase Goal (Car / House / Business...)',
+        lblCurrency: 'Standard Currency',
+        optUsd: 'US Dollar ($ - USD)',
+        optIqd: 'Iraqi Dinar (IQD)',
+        optEur: 'Euro (€ - EUR)',
+        optGbp: 'British Pound (£ - GBP)',
+        hintUSD: '1 Dollar = 100 Cents (e.g. 1, 100, 0.50, 30000)',
+        hintEUR: '1 Euro = 100 Cents (e.g. 1, 100, 0.50, 25000)',
+        hintGBP: '1 Pound = 100 Pence (e.g. 1, 100, 0.50, 20000)',
+        hintIQD: 'Standard Iraqi Dinar (e.g. 1, 1000, 25000, 15000000)',
+        lblTargetPrice: 'Total Goal Price',
+        lblInitialCash: 'Cash Currently on Hand',
+        lblMonthlySaving: 'Monthly Saving Capacity',
+        lblStartDate: 'Start Month',
+        lblAutoMonths: 'Suggested Stage Length (Months)',
+        btnAutoComplete: '⚡ Auto-Finish to Zero',
+        lblLenderCount: '🤝 How many people will you borrow from? (Choose freely):',
+        pillZero: 'No one (0)',
+        pillCount: (n) => n === 1 ? '1 Person' : `${n} People`,
+        kpiLblInitialLoan: 'Shortfall / Initial Loan',
+        kpiLblActualDebtNow: 'Actual Remaining Now',
+        kpiLblFinalDebt: 'Remaining at Plan End',
+        kpiLblDuration: 'Total Planned Duration',
+        kpiLblOwnership: 'Your Ownership Share',
+        secChartTitle: '📊 Your Equity vs. Remaining',
+        legOwn: 'Your Paid Share',
+        legDebt: 'Remaining Amount',
+        secInsightsTitle: '💡 Smart Analysis & Tips',
+        secStagesTitle: '🪜 Debt Rollover Stages',
+        btnClearStages: '🔄 No one (0)',
+        btnAddStage: '➕ Add Person',
+        secMonthlyFormTitle: '📋 Monthly Payment Form (Checkbox Checklist)',
+        secMonthlyFormSub: 'Adjust actual amount for any tough month and tick the Checkbox (☑). Checkboxes also appear in Word, Excel, and PDF.',
+        thMIdx: 'Month',
+        thMDate: 'Date',
+        thMStage: 'Stage',
+        thMLender: 'Source / Person',
+        thMAmount: 'This Month Amount',
+        thMCum: 'Stage Saved',
+        thMRem: 'Remaining',
+        thMStatus: 'Paid (Checkbox)',
+        thMNote: 'Note (e.g. tough month)',
+        paidTxtYes: 'Paid',
+        paidTxtNo: 'Pending',
+        selfSavingTitle: '🙋‍♂️ Debt-Free Plan (0 Lenders)',
+        selfSavingLabel: 'Self-Saving',
+        selfSavingMsg: (need, monthly, durTxt) => `You borrow from no one. You only need to save <strong>${need}</strong>; saving <strong>${monthly}</strong>/month reaches your goal in <strong>${durTxt}</strong>!`,
+        stageWord: 'Stage',
+        lenderWord: 'Person',
+        defaultLenders: ['Person 1', 'Person 2', 'Person 3', 'Person 4'],
+        lenderLbl: 'Lender Name',
+        durLbl: 'Loan Duration (Months)',
+        customMonthLbl: 'Stage Monthly Saving (blank = global)',
+        extraLbl: 'Extra Lump Sum / Bonus',
+        loanAmtLbl: 'Stage Loan Amount',
+        savedStageLbl: 'Saved in Stage',
+        remNextLbl: 'New Loan Needed Next',
+        durSpentLbl: 'Duration Spent',
+        deleteBtn: '🗑️ Delete',
+        splitBtn: '👥 Split this stage among multiple people',
+        splitAddBtn: '➕ Add person to this stage',
+        splitNamePh: 'Person name',
+        splitAmtPh: 'Amount',
+        splitMatchOk: '✅ Full stage loan is covered',
+        splitMatchDiff: (diff) => `⚠️ Remaining difference to cover: ${diff}`,
+        statusPlanned: '📅 Planned',
+        statusActive: '⏳ Active',
+        statusDone: '✅ Completed',
+        monthsUnit: 'months',
+        yearsUnit: 'yrs',
+        andWord: '&',
+        iqdUnit: 'IQD',
+        noDebtNeeded: 'No loan needed',
+        paidSoFarPrefix: 'Prepared so far:',
+        debtZeroSub: '✅ Reaches zero',
+        debtNeedMoreSub: 'Needs another stage',
+        nextPersonWord: 'Next Person',
+        stageNarrativeNext: (lender, loan, dur, saved, rem, nextLender) =>
+          `🔄 Borrow <strong>${loan}</strong> from <strong>${lender}</strong> for <strong>${dur} months</strong> ← Save <strong>${saved}</strong> ← To repay ${lender}: <strong>${saved}</strong> yours + <strong>${rem}</strong> new loan from <strong>${nextLender}</strong>.`,
+        stageNarrativeDone: (lender, loan, dur, saved) =>
+          `🎯 Borrow <strong>${loan}</strong> from <strong>${lender}</strong> for <strong>${dur} months</strong> ← Save <strong>${saved}</strong> and all debts are 100% paid off!`,
+        bannerWelcomeUser: 'Welcome back',
+        bannerCurrentDebt: 'Your actual remaining balance right now:',
+        bannerPaidMonths: 'Paid months:',
+        bannerAllDone: '🎉 Great! Your plan covers 100% of the goal with zero debt left.',
+        bannerShortage: '⏳ Remaining balance after current stages:',
+        bannerNoSaving: '⚠️ Monthly saving is zero! Enter a saving amount.',
+        toastSaved: 'Saved!',
+        toastCopied: 'Plan summary copied!',
+        toastWrongAuth: 'Invalid username or password!',
+        toastUserExists: 'Username already exists!',
+        toastSignupDone: 'Account created successfully!',
+        toastExportedWord: 'Word file exported!',
+        toastExportedExcel: 'Excel CSV file exported!',
+        resetMonthTip: 'Reset to default'
+      }
+    };
+
+    // ======================== STATE & STORAGE ========================
+    const USERS_KEY = 'debt_planner_users_v4';
+    const SESSION_KEY = 'debt_planner_session_v4';
+    const GUEST_KEY = 'debt_planner_guest_v4';
+    const LANG_KEY = 'debt_planner_lang_v4';
+    const VALID_CURRENCIES = ['USD', 'IQD', 'EUR', 'GBP'];
+
+    let currentLang = localStorage.getItem(LANG_KEY) || 'ckb';
+    let session = null;
+    let state = null;
+
+    function t(key, ...args) {
+      const val = (I18N[currentLang] && I18N[currentLang][key]) ?? I18N.ckb[key] ?? key;
+      return typeof val === 'function' ? val(...args) : val;
+    }
+
+    function uid() {
+      return Math.random().toString(36).slice(2, 10);
+    }
+
+    function roundMoney(val) {
+      return Math.round(((Number(val) || 0) + Number.EPSILON) * 100) / 100;
+    }
+
+    function getCurrentMonthStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getDefaultLenderName(index, lang = currentLang) {
+      const d = I18N[lang] || I18N.ckb;
+      if (d.defaultLenders && d.defaultLenders[index]) return d.defaultLenders[index];
+      return `${d.lenderWord} ${index + 1}`;
+    }
+
+    function createStageObj(index, duration = 6, status = 'planned') {
+      return {
+        id: uid(),
+        lender: getDefaultLenderName(index),
+        duration,
+        customMonthly: '',
+        extraPayment: 0,
+        status,
+        splits: [],
+        monthsData: {}
+      };
+    }
+
+    function createDefaultState() {
+      return {
+        planName: t('defaultGoalItem'),
+        goalItemName: t('defaultGoalItem'),
+        currencyUnit: 'USD',
+        targetPrice: 30000,
+        initialCash: 2000,
+        monthlySaving: 500,
+        startDate: getCurrentMonthStr(),
+        selfMonthsData: {},
+        stages: [
+          createStageObj(0, 12, 'active'),
+          createStageObj(1, 6, 'planned'),
+          createStageObj(2, 3, 'planned')
+        ],
+        savedPlans: {}
+      };
+    }
+
+    function sanitizeState(s) {
+      if (!s) return createDefaultState();
+      if (!VALID_CURRENCIES.includes(s.currencyUnit)) s.currencyUnit = 'USD';
+      if (!Array.isArray(s.stages)) s.stages = [];
+      if (!s.selfMonthsData) s.selfMonthsData = {};
+      s.stages.forEach(st => {
+        if (!Array.isArray(st.splits)) st.splits = [];
+        if (!st.monthsData) st.monthsData = {};
+      });
+      return s;
+    }
+
+    function translateDefaultStrings(nextLang) {
+      if (!state) return;
+      const nextDict = I18N[nextLang] || I18N.ckb;
+      const allDefaultGoals = [I18N.ckb.defaultGoalItem, I18N.ar.defaultGoalItem, I18N.en.defaultGoalItem];
+
+      if (!state.goalItemName || allDefaultGoals.includes(state.goalItemName)) {
+        state.goalItemName = nextDict.defaultGoalItem;
+      }
+      if (!state.planName || allDefaultGoals.includes(state.planName)) {
+        state.planName = nextDict.defaultGoalItem;
+      }
+
+      const allNamedDefaults = [
+        ...I18N.ckb.defaultLenders,
+        ...I18N.ar.defaultLenders,
+        ...I18N.en.defaultLenders
+      ];
+
+      if (Array.isArray(state.stages)) {
+        state.stages.forEach((st, idx) => {
+          const val = String(st.lender || '').trim();
+          const numMatch = val.match(/^(?:کەس \/ سەرچاوە|کەس|الشخص|المصدر|Lender|Person)\s+(\d+)$/);
+          if (allNamedDefaults.includes(val) || numMatch) {
+            st.lender = getDefaultLenderName(idx, nextLang);
+          }
+        });
+      }
+    }
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); } catch { return {}; }
+    }
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function persistCurrentWorkspace() {
+      if (!session || !state) return;
+      if (session.mode === 'user' && session.username) {
+        const users = getUsers();
+        if (users[session.username]) {
+          users[session.username].workspace = state;
+          saveUsers(users);
+        }
+      } else {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(state));
+      }
+    }
+
+    // ======================== AUTHENTICATION ========================
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
+      document.getElementById('tabSignupBtn').classList.toggle('active', !isLogin);
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const uname = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPassword').value;
+      const users = getUsers();
+      const user = users[uname];
+      if (!user || user.passHash !== simpleHash(pass)) {
+        showToast(t('toastWrongAuth'));
+        return;
+      }
+      session = { mode: 'user', username: uname, fullName: user.fullName };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      state = sanitizeState(user.workspace);
+      translateDefaultStrings(currentLang);
+      openWorkspace();
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('signupFullName').value.trim();
+      const uname = document.getElementById('signupUsername').value.trim().toLowerCase();
+      const pass = document.getElementById('signupPassword').value;
+      const users = getUsers();
+      if (users[uname]) {
+        showToast(t('toastUserExists'));
+        return;
+      }
+      let initialWorkspace = createDefaultState();
+      try {
+        const g = localStorage.getItem(GUEST_KEY);
+        if (g) initialWorkspace = sanitizeState(JSON.parse(g));
+      } catch {}
+
+      users[uname] = { fullName, passHash: simpleHash(pass), workspace: initialWorkspace };
+      saveUsers(users);
+      session = { mode: 'user', username: uname, fullName };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      state = initialWorkspace;
+      translateDefaultStrings(currentLang);
+      showToast(t('toastSignupDone'));
+      openWorkspace();
+    }
+
+    function enterAsGuest() {
+      session = { mode: 'guest' };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      try {
+        const raw = localStorage.getItem(GUEST_KEY);
+        state = raw ? sanitizeState(JSON.parse(raw)) : createDefaultState();
+      } catch {
+        state = createDefaultState();
+      }
+      translateDefaultStrings(currentLang);
+      openWorkspace();
+    }
+
+    function openAuthScreen() {
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('authView').classList.remove('hidden');
+      document.getElementById('userBadge').classList.add('hidden');
+    }
+
+    function logoutUser() {
+      persistCurrentWorkspace();
+      session = null;
+      localStorage.removeItem(SESSION_KEY);
+      openAuthScreen();
+    }
+
+    function deleteMyAccount() {
+      if (!session || session.mode !== 'user') return;
+      if (!confirm(t('confirmDeleteAcc'))) return;
+      const users = getUsers();
+      delete users[session.username];
+      saveUsers(users);
+      session = null;
+      localStorage.removeItem(SESSION_KEY);
+      openAuthScreen();
+    }
+
+    function openWorkspace() {
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      renderUserBadge();
+      syncGlobalInputs();
+      refreshSavedPlansDropdown();
+      renderStages();
+      renderMasterMonthlyTable();
+      recalculate();
+    }
+
+    function renderUserBadge() {
+      const badge = document.getElementById('userBadge');
+      badge.classList.remove('hidden');
+      if (session?.mode === 'user') {
+        badge.innerHTML = `
+          <span>👤 ${escapeHtml(session.fullName)}</span>
+          <button class="btn btn-outline btn-sm" onclick="logoutUser()">${t('btnLogout')}</button>
+          <button class="btn btn-danger-soft btn-sm" onclick="deleteMyAccount()">${t('btnDeleteAcc')}</button>
+        `;
+      } else {
+        badge.innerHTML = `
+          <span>${t('guestBadge')}</span>
+          <button class="btn btn-primary btn-sm" onclick="openAuthScreen()">${t('btnOpenAuth')}</button>
+        `;
+      }
+    }
+
+    // ======================== LANGUAGE & FORMATTING ========================
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      translateDefaultStrings(lang);
+      applyTranslations();
+      if (session && state) {
+        syncGlobalInputs();
+        renderUserBadge();
+        refreshSavedPlansDropdown();
+        renderStages();
+        renderMasterMonthlyTable();
+        recalculate();
+      }
+    }
+
+    function applyTranslations() {
+      const dict = I18N[currentLang] || I18N.ckb;
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = dict.dir;
+      document.title = dict.pageTitle;
+
+      ['ckb', 'ar', 'en'].forEach(l => {
+        document.getElementById(`lang-${l}`).classList.toggle('active', l === currentLang);
+      });
+
+      const mapText = {
+        authTitle: 'authTitle', authSubtitle: 'authSubtitle',
+        tabLoginBtn: 'tabLogin', tabSignupBtn: 'tabSignup',
+        lblLoginUser: 'lblLoginUser', lblLoginPass: 'lblLoginPass', btnLoginSubmit: 'btnLoginSubmit',
+        lblSignName: 'lblSignName', lblSignUser: 'lblSignUser', lblSignPass: 'lblSignPass', btnSignupSubmit: 'btnSignupSubmit',
+        lblOr: 'orText', btnGuestEnter: 'btnGuestEnter', guestHint: 'guestHint',
+        hdrTitle: 'hdrTitle', hdrSub: 'hdrSub', btnExample: 'btnExample', btnCopy: 'btnCopy',
+        exportTitle: 'exportTitle', btnExportSelected: 'btnExportSelected',
+        secSettingsTitle: 'secSettingsTitle', btnSavePlan: 'btnSavePlan',
+        lblGoalItem: 'lblGoalItem', lblCurrency: 'lblCurrency',
+        optUsd: 'optUsd', optIqd: 'optIqd', optEur: 'optEur', optGbp: 'optGbp',
+        lblTargetPrice: 'lblTargetPrice', lblInitialCash: 'lblInitialCash', lblMonthlySaving: 'lblMonthlySaving',
+        lblStartDate: 'lblStartDate', lblAutoMonths: 'lblAutoMonths', btnAutoComplete: 'btnAutoComplete',
+        lblLenderCount: 'lblLenderCount',
+        kpiLblInitialLoan: 'kpiLblInitialLoan', kpiLblActualDebtNow: 'kpiLblActualDebtNow',
+        kpiLblFinalDebt: 'kpiLblFinalDebt', kpiLblDuration: 'kpiLblDuration', kpiLblOwnership: 'kpiLblOwnership',
+        secChartTitle: 'secChartTitle', legOwn: 'legOwn', legDebt: 'legDebt',
+        secInsightsTitle: 'secInsightsTitle', secStagesTitle: 'secStagesTitle',
+        btnClearStages: 'btnClearStages', btnAddStage: 'btnAddStage',
+        secMonthlyFormTitle: 'secMonthlyFormTitle', secMonthlyFormSub: 'secMonthlyFormSub',
+        thMIdx: 'thMIdx', thMDate: 'thMDate', thMStage: 'thMStage', thMLender: 'thMLender',
+        thMAmount: 'thMAmount', thMCum: 'thMCum', thMRem: 'thMRem', thMStatusTxt: 'thMStatus', thMNote: 'thMNote'
+      };
+
+      Object.entries(mapText).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(key);
+      });
+
+      document.getElementById('planName').placeholder = t('planPlaceholder');
+      document.getElementById('pill-0').textContent = t('pillZero');
+      [1, 2, 3, 4].forEach(n => {
+        document.getElementById(`pill-${n}`).textContent = t('pillCount', n);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function fmtNum(val) {
+      const n = roundMoney(val);
+      return n.toLocaleString('en-US', {
+        minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatMoney(val) {
+      const f = fmtNum(val);
+      switch (state?.currencyUnit) {
+        case 'USD': return `$${f}`;
+        case 'EUR': return `€${f}`;
+        case 'GBP': return `£${f}`;
+        case 'IQD': return `${f} ${t('iqdUnit')}`;
+        default: return `$${f}`;
+      }
+    }
+
+    function currencyStandardHint() {
+      switch (state?.currencyUnit) {
+        case 'USD': return t('hintUSD');
+        case 'EUR': return t('hintEUR');
+        case 'GBP': return t('hintGBP');
+        case 'IQD': return t('hintIQD');
+        default: return '';
+      }
+    }
+
+    function addMonths(monthStr, offset) {
+      if (!monthStr || !monthStr.includes('-')) monthStr = getCurrentMonthStr();
+      const [y, m] = monthStr.split('-').map(Number);
+      const date = new Date(y, m - 1 + offset, 1);
+      return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatDurationText(months) {
+      const m = Math.max(0, Math.round(months));
+      const y = Math.floor(m / 12);
+      const r = m % 12;
+      if (y === 0) return `${r} ${t('monthsUnit')}`;
+      if (r === 0) return `${y} ${t('yearsUnit')}`;
+      return `${y} ${t('yearsUnit')} ${t('andWord')} ${r} ${t('monthsUnit')}`;
+    }
+
+    // ======================== LENDER COUNT CONTROL ========================
+    function setLenderCount(count) {
+      const n = Math.max(0, Math.min(30, parseInt(count, 10) || 0));
+      while (state.stages.length < n) {
+        const idx = state.stages.length;
+        const defaultDur = idx === 0 ? 12 : idx === 1 ? 6 : idx === 2 ? 3 : 6;
+        state.stages.push(createStageObj(idx, defaultDur, idx === 0 ? 'active' : 'planned'));
+      }
+      if (state.stages.length > n) {
+        state.stages = state.stages.slice(0, n);
+      }
+      renderStages();
+      renderMasterMonthlyTable();
+      recalculate();
+    }
+
+    function syncLenderCountUI() {
+      const n = state.stages.length;
+      [0, 1, 2, 3, 4].forEach(k => {
+        document.getElementById(`pill-${k}`).classList.toggle('active', n === k);
+      });
+      document.getElementById('customLenderCount').value = n;
+    }
+
+    // ======================== CORE CALCULATIONS ========================
+    function calculatePlan() {
+      const target = Math.max(0, roundMoney(state.targetPrice));
+      const initialCash = Math.max(0, roundMoney(state.initialCash));
+      const initialLoan = Math.max(0, roundMoney(target - initialCash));
+
+      let currentDebt = initialLoan;
+      let totalMonths = 0;
+      let actualPaidTowardDebt = 0;
+      let paidMonthsCount = 0;
+      let totalPlannedMonthsCount = 0;
+      const allMonthlyRows = [];
+
+      if (state.stages.length === 0) {
+        const monthly = Math.max(0, roundMoney(state.monthlySaving));
+        let runningRem = initialLoan;
+        let runningSaved = 0;
+        if (initialLoan > 0 && monthly > 0) {
+          const maxMonths = Math.min(180, Math.ceil(initialLoan / monthly));
+          for (let m = 0; m < maxMonths; m++) {
+            const mEntry = state.selfMonthsData?.[m] || {};
+            const hasOverride = mEntry.amount !== undefined && mEntry.amount !== '' && mEntry.amount !== null;
+            const entered = hasOverride ? Math.max(0, roundMoney(mEntry.amount)) : monthly;
+            const isPaid = Boolean(mEntry.isPaid);
+            const applied = Math.min(runningRem, entered);
+
+            runningRem = Math.max(0, roundMoney(runningRem - applied));
+            runningSaved = roundMoney(runningSaved + applied);
+
+            if (isPaid) {
+              actualPaidTowardDebt = roundMoney(actualPaidTowardDebt + applied);
+              paidMonthsCount++;
+            }
+            totalPlannedMonthsCount++;
+
+            allMonthlyRows.push({
+              mode: 'self',
+              stageId: 'self',
+              stageIndex: 0,
+              lender: t('selfSavingLabel'),
+              mIndex: m,
+              globalMonthNum: m + 1,
+              dateLabel: addMonths(state.startDate, m),
+              enteredAmount: entered,
+              hasOverride,
+              cumulativeSaved: runningSaved,
+              remainingDebt: runningRem,
+              isPaid,
+              note: mEntry.note || ''
+            });
+
+            if (runningRem <= 0) break;
+          }
+          totalMonths = allMonthlyRows.length;
+          currentDebt = runningRem;
+        }
+
+        const actualDebtRemainingNow = Math.max(0, roundMoney(initialLoan - actualPaidTowardDebt));
+        const ownershipAmount = Math.min(target, roundMoney(initialCash + (initialLoan - currentDebt)));
+        const ownershipPct = target > 0 ? Math.min(100, (ownershipAmount / target) * 100) : 100;
+
+        return {
+          isSelfMode: true,
+          target, initialCash, initialLoan,
+          actualPaidTowardDebt, actualDebtRemainingNow,
+          paidMonthsCount, totalPlannedMonthsCount,
+          finalDebt: currentDebt, totalMonths,
+          ownershipAmount, ownershipPct,
+          computedStages: [],
+          allMonthlyRows
+        };
+      }
+
+      const computedStages = state.stages.map((st, idx) => {
+        if (!st.monthsData) st.monthsData = {};
+        const loanAmount = Math.max(0, roundMoney(currentDebt));
+        const duration = Math.max(1, parseInt(st.duration, 10) || 1);
+        const defaultMonthly = st.customMonthly !== '' && st.customMonthly !== null && !isNaN(st.customMonthly)
+          ? Math.max(0, roundMoney(st.customMonthly))
+          : Math.max(0, roundMoney(state.monthlySaving));
+        const extra = Math.max(0, roundMoney(st.extraPayment));
+
+        const isUnused = loanAmount <= 0;
+        const startMonthOffset = totalMonths;
+
+        let runningDebt = loanAmount;
+        let runningSaved = 0;
+        const monthlyRows = [];
+
+        if (!isUnused) {
+          for (let m = 0; m < duration; m++) {
+            const mEntry = st.monthsData[m] || {};
+            const hasOverride = mEntry.amount !== undefined && mEntry.amount !== '' && mEntry.amount !== null;
+            const plannedOrAdjusted = hasOverride ? Math.max(0, roundMoney(mEntry.amount)) : defaultMonthly;
+            const isPaid = Boolean(mEntry.isPaid);
+            const note = mEntry.note || '';
+
+            const applied = Math.min(runningDebt, plannedOrAdjusted);
+            const extraApplied = (m === duration - 1 && extra > 0)
+              ? Math.min(Math.max(0, roundMoney(runningDebt - applied)), extra)
+              : 0;
+            const totalThisMonth = roundMoney(applied + extraApplied);
+
+            runningDebt = Math.max(0, roundMoney(runningDebt - totalThisMonth));
+            runningSaved = roundMoney(runningSaved + totalThisMonth);
+
+            if (isPaid) {
+              actualPaidTowardDebt = roundMoney(actualPaidTowardDebt + totalThisMonth);
+              paidMonthsCount++;
+            }
+            totalPlannedMonthsCount++;
+
+            const rowObj = {
+              mode: 'stage',
+              stageId: st.id,
+              stageIndex: idx + 1,
+              lender: st.lender,
+              mIndex: m,
+              globalMonthNum: totalMonths + m + 1,
+              dateLabel: addMonths(state.startDate, startMonthOffset + m),
+              enteredAmount: plannedOrAdjusted,
+              hasOverride,
+              cumulativeSaved: runningSaved,
+              remainingDebt: runningDebt,
+              isPaid,
+              note
+            };
+            monthlyRows.push(rowObj);
+            allMonthlyRows.push(rowObj);
+          }
+          totalMonths += duration;
+        }
+
+        const paidTowardLoan = runningSaved;
+        const remainingAfter = runningDebt;
+        currentDebt = remainingAfter;
+
+        return {
+          ...st,
+          index: idx + 1,
+          isUnused,
+          loanAmount,
+          duration,
+          defaultMonthly,
+          extra,
+          paidTowardLoan,
+          remainingAfter,
+          startLabel: addMonths(state.startDate, startMonthOffset),
+          endLabel: addMonths(state.startDate, Math.max(0, totalMonths - 1)),
+          monthlyRows
+        };
+      });
+
+      const actualDebtRemainingNow = Math.max(0, roundMoney(initialLoan - actualPaidTowardDebt));
+      const ownershipAmount = Math.min(target, roundMoney(initialCash + (initialLoan - currentDebt)));
+      const ownershipPct = target > 0 ? Math.min(100, (ownershipAmount / target) * 100) : 100;
+
+      return {
+        isSelfMode: false,
+        target, initialCash, initialLoan,
+        actualPaidTowardDebt, actualDebtRemainingNow,
+        paidMonthsCount, totalPlannedMonthsCount,
+        finalDebt: currentDebt, totalMonths,
+        ownershipAmount, ownershipPct,
+        computedStages,
+        allMonthlyRows
+      };
+    }
+
+    // ======================== UI SYNC & RENDERING ========================
+    function syncGlobalInputs() {
+      document.getElementById('planName').value = state.planName || '';
+      document.getElementById('goalItemName').value = state.goalItemName || '';
+      document.getElementById('currencyUnit').value = VALID_CURRENCIES.includes(state.currencyUnit) ? state.currencyUnit : 'USD';
+      document.getElementById('targetPrice').value = state.targetPrice ?? 0;
+      document.getElementById('initialCash').value = state.initialCash ?? 0;
+      document.getElementById('monthlySaving').value = state.monthlySaving ?? 0;
+      document.getElementById('startDate').value = state.startDate || getCurrentMonthStr();
+      syncLenderCountUI();
+    }
+
+    function handleGlobalChange() {
+      state.planName = document.getElementById('planName').value;
+      state.goalItemName = document.getElementById('goalItemName').value;
+      state.currencyUnit = document.getElementById('currencyUnit').value;
+      state.targetPrice = Math.max(0, parseFloat(document.getElementById('targetPrice').value) || 0);
+      state.initialCash = Math.max(0, parseFloat(document.getElementById('initialCash').value) || 0);
+      state.monthlySaving = Math.max(0, parseFloat(document.getElementById('monthlySaving').value) || 0);
+      state.startDate = document.getElementById('startDate').value || getCurrentMonthStr();
+      if (state.stages.length === 0) renderStages();
+      renderMasterMonthlyTable();
+      recalculate();
+    }
+
+    function renderStages() {
+      syncLenderCountUI();
+      const container = document.getElementById('stagesList');
+      if (state.stages.length === 0) {
+        container.innerHTML = `<div id="selfSavingCard" class="stage-card status-done"></div>`;
+        return;
+      }
+
+      container.innerHTML = state.stages.map((st, idx) => {
+        const statusText = st.status === 'done' ? t('statusDone') : st.status === 'active' ? t('statusActive') : t('statusPlanned');
+        const statusClass = st.status === 'done' ? 'done' : st.status === 'active' ? 'active' : 'planned';
+        const splitsHtml = (st.splits || []).map((sp, sIdx) => `
+          <div class="split-row">
+            <input type="text" class="input-control" style="flex:1; min-width:130px;" placeholder="${t('splitNamePh')}" value="${escapeHtml(sp.name)}" oninput="updateSplit('${st.id}', ${sIdx}, 'name', this.value)" />
+            <input type="number" class="input-control" style="width:140px;" min="0" step="0.01" placeholder="${t('splitAmtPh')}" value="${sp.amount}" oninput="updateSplit('${st.id}', ${sIdx}, 'amount', this.value)" />
+            <button class="btn btn-danger-soft btn-sm" onclick="removeSplit('${st.id}', ${sIdx})">✕</button>
+          </div>
+        `).join('');
+
+        return `
+          <div class="stage-card status-${statusClass}" id="stage-card-${st.id}">
+            <div class="stage-header">
+              <div class="stage-badge-group">
+                <span class="stage-number">${t('stageWord')} ${idx + 1}</span>
+                <button class="status-pill ${statusClass}" onclick="cycleStatus('${st.id}')">${statusText}</button>
+                <span style="font-size:0.82rem; color:var(--text-muted);" id="stage-dates-${st.id}"></span>
+              </div>
+              <button class="btn btn-danger-soft btn-sm no-print" onclick="removeStage('${st.id}')">${t('deleteBtn')}</button>
+            </div>
+
+            <div class="grid-4">
+              <div class="form-group">
+                <label>${t('lenderLbl')}</label>
+                <input type="text" class="input-control" value="${escapeHtml(st.lender)}" oninput="updateStageField('${st.id}', 'lender', this.value)" />
+              </div>
+              <div class="form-group">
+                <label>${t('durLbl')}</label>
+                <input type="number" class="input-control" min="1" max="240" value="${st.duration}" oninput="updateStageField('${st.id}', 'duration', this.value)" />
+              </div>
+              <div class="form-group">
+                <label>${t('customMonthLbl')}</label>
+                <input type="number" class="input-control" min="0" step="0.01" value="${st.customMonthly}" oninput="updateStageField('${st.id}', 'customMonthly', this.value)" />
+              </div>
+              <div class="form-group">
+                <label>${t('extraLbl')}</label>
+                <input type="number" class="input-control" min="0" step="0.01" value="${st.extraPayment || 0}" oninput="updateStageField('${st.id}', 'extraPayment', this.value)" />
+              </div>
+            </div>
+
+            <div class="stage-metrics">
+              <div class="metric-box"><span>${t('loanAmtLbl')}</span><span id="stage-loan-${st.id}" style="color:var(--warning);">0</span></div>
+              <div class="metric-box"><span>${t('savedStageLbl')}</span><span id="stage-saved-${st.id}" style="color:var(--success);">0</span></div>
+              <div class="metric-box"><span>${t('remNextLbl')}</span><span id="stage-rem-${st.id}" style="color:var(--accent);">0</span></div>
+              <div class="metric-box"><span>${t('durSpentLbl')}</span><span id="stage-dur-${st.id}">0</span></div>
+            </div>
+
+            <div class="payoff-formula" id="stage-formula-${st.id}"></div>
+
+            <div class="split-box no-print">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                <span style="font-size:0.83rem; font-weight:700; color:var(--text-muted);">${t('splitBtn')}</span>
+                <button class="btn btn-outline btn-sm" onclick="addSplit('${st.id}')">${t('splitAddBtn')}</button>
+              </div>
+              ${splitsHtml}
+              <div id="split-status-${st.id}" style="font-size:0.8rem; margin-top:6px; font-weight:600;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addSplit(stageId) {
+      const st = state.stages.find(s => s.id === stageId);
+      if (!st) return;
+      if (!st.splits) st.splits = [];
+      st.splits.push({ name: '', amount: '' });
+      renderStages();
+      recalculate();
+    }
+
+    function updateSplit(stageId, sIdx, field, value) {
+      const st = state.stages.find(s => s.id === stageId);
+      if (!st?.splits?.[sIdx]) return;
+      st.splits[sIdx][field] = field === 'amount' ? (value === '' ? '' : Math.max(0, parseFloat(value) || 0)) : value;
+      recalculate();
+    }
+
+    function removeSplit(stageId, sIdx) {
+      const st = state.stages.find(s => s.id === stageId);
+      if (!st?.splits) return;
+      st.splits.splice(sIdx, 1);
+      renderStages();
+      recalculate();
+    }
+
+    function renderMasterMonthlyTable() {
+      const plan = calculatePlan();
+      const tbody = document.getElementById('masterMonthlyBody');
+      if (plan.allMonthlyRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:20px;">${t('noDebtNeeded')}</td></tr>`;
+        document.getElementById('chkAllMonths').checked = false;
+        return;
+      }
+
+      tbody.innerHTML = plan.allMonthlyRows.map(r => {
+        const rowClass = `${r.isPaid ? 'row-paid' : ''} ${r.hasOverride ? 'row-adjusted' : ''}`;
+        const stageTxt = r.mode === 'self' ? '—' : `${t('stageWord')} ${r.stageIndex}`;
+        return `
+          <tr id="mrow-${r.stageId}-${r.mIndex}" class="${rowClass}">
+            <td><strong>#${r.globalMonthNum}</strong></td>
+            <td>${r.dateLabel}</td>
+            <td>${stageTxt}</td>
+            <td>${escapeHtml(r.lender)}</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <input type="number" class="mini-input" min="0" step="0.01"
+                  value="${r.enteredAmount}"
+                  oninput="updateMonthAmount('${r.stageId}', ${r.mIndex}, this.value)" />
+                ${r.hasOverride ? `<button class="btn btn-outline btn-sm no-print" style="padding:3px 6px;" title="${t('resetMonthTip')}" onclick="resetMonthAmount('${r.stageId}', ${r.mIndex})">↺</button>` : ''}
+              </div>
+            </td>
+            <td id="mcum-${r.stageId}-${r.mIndex}" style="color:var(--success); font-weight:700;">${formatMoney(r.cumulativeSaved)}</td>
+            <td id="mrem-${r.stageId}-${r.mIndex}" style="color:var(--warning); font-weight:700;">${formatMoney(r.remainingDebt)}</td>
+            <td>
+              <label class="cb-wrap">
+                <input type="checkbox" class="month-cb" ${r.isPaid ? 'checked' : ''} onchange="setMonthPaid('${r.stageId}', ${r.mIndex}, this.checked)" />
+                <span class="print-cb">${r.isPaid ? '☑' : '☐'}</span>
+                <span>${r.isPaid ? t('paidTxtYes') : t('paidTxtNo')}</span>
+              </label>
+            </td>
+            <td>
+              <input type="text" class="note-input" value="${escapeHtml(r.note)}"
+                placeholder="..." oninput="updateMonthNote('${r.stageId}', ${r.mIndex}, this.value)" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const allChecked = plan.allMonthlyRows.length > 0 && plan.allMonthlyRows.every(r => r.isPaid);
+      document.getElementById('chkAllMonths').checked = allChecked;
+    }
+
+    function getMonthTargetContainer(stageId) {
+      if (stageId === 'self') {
+        if (!state.selfMonthsData) state.selfMonthsData = {};
+        return state.selfMonthsData;
+      }
+      const st = state.stages.find(s => s.id === stageId);
+      if (!st) return null;
+      if (!st.monthsData) st.monthsData = {};
+      return st.monthsData;
+    }
+
+    function updateMonthAmount(stageId, mIdx, val) {
+      const box = getMonthTargetContainer(stageId);
+      if (!box) return;
+      if (!box[mIdx]) box[mIdx] = {};
+      box[mIdx].amount = val === '' ? '' : Math.max(0, parseFloat(val) || 0);
+      const tr = document.getElementById(`mrow-${stageId}-${mIdx}`);
+      if (tr) tr.classList.add('row-adjusted');
+      recalculate();
+    }
+
+    function resetMonthAmount(stageId, mIdx) {
+      const box = getMonthTargetContainer(stageId);
+      if (box?.[mIdx]) delete box[mIdx].amount;
+      renderMasterMonthlyTable();
+      recalculate();
+    }
+
+    function setMonthPaid(stageId, mIdx, checked) {
+      const box = getMonthTargetContainer(stageId);
+      if (!box) return;
+      if (!box[mIdx]) box[mIdx] = {};
+      box[mIdx].isPaid = Boolean(checked);
+      renderMasterMonthlyTable();
+      recalculate();
+    }
+
+    function toggleAllMonthsPaid(checked) {
+      const plan = calculatePlan();
+      plan.allMonthlyRows.forEach(r => {
+        const box = getMonthTargetContainer(r.stageId);
+        if (box) {
+          if (!box[r.mIndex]) box[r.mIndex] = {};
+          box[r.mIndex].isPaid = Boolean(checked);
+        }
+      });
+      renderMasterMonthlyTable();
+      recalculate();
+    }
+
+    function updateMonthNote(stageId, mIdx, val) {
+      const box = getMonthTargetContainer(stageId);
+      if (!box) return;
+      if (!box[mIdx]) box[mIdx] = {};
+      box[mIdx].note = val;
+      persistCurrentWorkspace();
+    }
+
+    function updateStageField(id, field, value) {
+      const st = state.stages.find(s => s.id === id);
+      if (!st) return;
+      let needsTableRebuild = false;
+      if (field === 'duration') {
+        const newDur = Math.max(1, parseInt(value, 10) || 1);
+        if (st.duration !== newDur) needsTableRebuild = true;
+        st.duration = newDur;
+      } else if (field === 'extraPayment') {
+        st.extraPayment = Math.max(0, parseFloat(value) || 0);
+      } else if (field === 'customMonthly') {
+        st.customMonthly = value === '' ? '' : Math.max(0, parseFloat(value) || 0);
+        needsTableRebuild = true;
+      } else {
+        st[field] = value;
+        needsTableRebuild = true;
+      }
+      if (needsTableRebuild) renderMasterMonthlyTable();
+      recalculate();
+    }
+
+    function cycleStatus(id) {
+      const st = state.stages.find(s => s.id === id);
+      if (!st) return;
+      const order = ['planned', 'active', 'done'];
+      st.status = order[(order.indexOf(st.status) + 1) % order.length];
+      renderStages();
+      recalculate();
+    }
+
+    function addStage() {
+      setLenderCount(state.stages.length + 1);
+    }
+
+    function removeStage(id) {
+      state.stages = state.stages.filter(s => s.id !== id);
+      renderStages();
+      renderMasterMonthlyTable();
+      recalculate();
+    }
+
+    function autoCompleteRemaining() {
+      const plan = calculatePlan();
+      if (plan.initialLoan <= 0 || state.monthlySaving <= 0) {
+        showToast(t('bannerNoSaving'));
+        return;
+      }
+      if (state.stages.length === 0) {
+        state.stages.push(createStageObj(0, Math.max(1, parseInt(document.getElementById('autoStepMonths').value, 10) || 12), 'active'));
+      }
+      state.stages = state.stages.filter((_, idx) => !calculatePlan().computedStages[idx]?.isUnused);
+      let rem = calculatePlan().finalDebt;
+      const stepMonths = Math.max(1, parseInt(document.getElementById('autoStepMonths').value, 10) || 6);
+      let guard = 0;
+      while (rem > 0 && guard < 40) {
+        const dur = Math.min(stepMonths, Math.ceil(rem / state.monthlySaving));
+        state.stages.push(createStageObj(state.stages.length, dur, 'planned'));
+        rem = Math.max(0, roundMoney(rem - dur * state.monthlySaving));
+        guard++;
+      }
+      renderStages();
+      renderMasterMonthlyTable();
+      recalculate();
+    }
+
+    function loadDefaultExample() {
+      const savedPlans = state?.savedPlans || {};
+      state = createDefaultState();
+      state.savedPlans = savedPlans;
+      syncGlobalInputs();
+      renderStages();
+      renderMasterMonthlyTable();
+      recalculate();
+    }
+
+    function recalculate() {
+      const plan = calculatePlan();
+      syncLenderCountUI();
+
+      document.getElementById('unitHint').textContent = currencyStandardHint();
+      document.getElementById('targetHint').textContent = formatMoney(plan.target);
+      document.getElementById('cashHint').textContent = formatMoney(plan.initialCash);
+      document.getElementById('savingHint').textContent = formatMoney(state.monthlySaving);
+
+      document.getElementById('kpiInitialLoan').textContent = formatMoney(plan.initialLoan);
+      document.getElementById('kpiInitialLoanSub').textContent = plan.initialLoan === 0 ? t('noDebtNeeded') : `${formatMoney(plan.target)} - ${formatMoney(plan.initialCash)}`;
+
+      document.getElementById('kpiActualDebtNow').textContent = formatMoney(plan.actualDebtRemainingNow);
+      document.getElementById('kpiActualPaidSub').textContent = `${t('paidSoFarPrefix')} ${formatMoney(plan.actualPaidTowardDebt)}`;
+
+      document.getElementById('kpiFinalDebt').textContent = formatMoney(plan.finalDebt);
+      document.getElementById('kpiFinalDebtSub').textContent = plan.finalDebt === 0 ? t('debtZeroSub') : t('debtNeedMoreSub');
+
+      document.getElementById('kpiTotalDuration').textContent = formatDurationText(plan.totalMonths);
+      document.getElementById('kpiEndDate').textContent = plan.totalMonths > 0 ? addMonths(state.startDate, plan.totalMonths - 1) : '-';
+
+      const pct = Math.round(plan.ownershipPct * 10) / 10;
+      document.getElementById('kpiOwnershipPct').textContent = `${pct}%`;
+      document.getElementById('kpiProgressBar').style.width = `${pct}%`;
+
+      const liveBanner = document.getElementById('liveAccountBanner');
+      if (session?.mode === 'user') {
+        liveBanner.innerHTML = `
+          <div class="alert alert-success">
+            <span>👋 ${t('bannerWelcomeUser')} <strong>${escapeHtml(session.fullName)}</strong> — ${t('bannerCurrentDebt')} <strong>${formatMoney(plan.actualDebtRemainingNow)}</strong></span>
+            <span>${t('bannerPaidMonths')} <strong>${plan.paidMonthsCount} / ${plan.totalPlannedMonthsCount}</strong></span>
+          </div>
+        `;
+      } else {
+        liveBanner.innerHTML = '';
+      }
+
+      const banner = document.getElementById('statusBanner');
+      if (plan.initialLoan === 0) {
+        banner.innerHTML = `<div class="alert alert-success">${t('noDebtNeeded')}</div>`;
+      } else if (state.monthlySaving <= 0 && plan.allMonthlyRows.length === 0) {
+        banner.innerHTML = `<div class="alert alert-danger">${t('bannerNoSaving')}</div>`;
+      } else if (plan.finalDebt === 0) {
+        banner.innerHTML = `<div class="alert alert-success">${t('bannerAllDone')} (${formatDurationText(plan.totalMonths)})</div>`;
+      } else {
+        banner.innerHTML = `
+          <div class="alert alert-warning">
+            <span>${t('bannerShortage')} <strong>${formatMoney(plan.finalDebt)}</strong></span>
+            <button class="btn btn-primary btn-sm no-print" onclick="autoCompleteRemaining()">${t('btnAutoComplete')}</button>
+          </div>
+        `;
+      }
+
+      if (plan.isSelfMode) {
+        const selfCard = document.getElementById('selfSavingCard');
+        if (selfCard) {
+          if (plan.initialLoan <= 0) {
+            selfCard.innerHTML = `<h3 style="margin-bottom:6px;">${t('selfSavingTitle')}</h3><p>${t('noDebtNeeded')}</p>`;
+          } else if (state.monthlySaving <= 0) {
+            selfCard.innerHTML = `<h3 style="margin-bottom:6px;">${t('selfSavingTitle')}</h3><p style="color:var(--danger);">${t('bannerNoSaving')}</p>`;
+          } else {
+            selfCard.innerHTML = `
+              <h3 style="margin-bottom:8px; color:var(--success);">${t('selfSavingTitle')}</h3>
+              <p>${t('selfSavingMsg', formatMoney(plan.initialLoan), formatMoney(state.monthlySaving), formatDurationText(plan.totalMonths))}</p>
+            `;
+          }
+        }
+      }
+
+      plan.computedStages.forEach((st, idx) => {
+        const card = document.getElementById(`stage-card-${st.id}`);
+        if (!card) return;
+        card.classList.toggle('unused-stage', st.isUnused);
+        document.getElementById(`stage-dates-${st.id}`).textContent = st.isUnused ? '-' : `📅 ${st.startLabel} → ${st.endLabel}`;
+        document.getElementById(`stage-loan-${st.id}`).textContent = formatMoney(st.loanAmount);
+        document.getElementById(`stage-saved-${st.id}`).textContent = formatMoney(st.paidTowardLoan);
+        document.getElementById(`stage-rem-${st.id}`).textContent = formatMoney(st.remainingAfter);
+        document.getElementById(`stage-dur-${st.id}`).textContent = `${st.isUnused ? 0 : st.duration} ${t('monthsUnit')}`;
+
+        const nextStage = plan.computedStages[idx + 1];
+        const nextLenderName = nextStage && !nextStage.isUnused ? escapeHtml(nextStage.lender) : t('nextPersonWord');
+
+        const formulaEl = document.getElementById(`stage-formula-${st.id}`);
+        if (st.isUnused) {
+          formulaEl.innerHTML = `<span>✅ 0</span>`;
+        } else if (st.remainingAfter === 0) {
+          formulaEl.innerHTML = `<span>${t('stageNarrativeDone', escapeHtml(st.lender), formatMoney(st.loanAmount), st.duration, formatMoney(st.paidTowardLoan))}</span>`;
+        } else {
+          formulaEl.innerHTML = `<span>${t('stageNarrativeNext', escapeHtml(st.lender), formatMoney(st.loanAmount), st.duration, formatMoney(st.paidTowardLoan), formatMoney(st.remainingAfter), nextLenderName)}</span>`;
+        }
+
+        const splitStatus = document.getElementById(`split-status-${st.id}`);
+        if (splitStatus) {
+          if (!st.splits || st.splits.length === 0) {
+            splitStatus.textContent = '';
+          } else {
+            const sumSplits = roundMoney(st.splits.reduce((acc, sp) => acc + (Number(sp.amount) || 0), 0));
+            const diff = roundMoney(st.loanAmount - sumSplits);
+            if (Math.abs(diff) < 0.01) {
+              splitStatus.style.color = 'var(--success)';
+              splitStatus.textContent = t('splitMatchOk');
+            } else {
+              splitStatus.style.color = 'var(--warning)';
+              splitStatus.textContent = t('splitMatchDiff', formatMoney(diff));
+            }
+          }
+        }
+      });
+
+      plan.allMonthlyRows.forEach(r => {
+        const cumEl = document.getElementById(`mcum-${r.stageId}-${r.mIndex}`);
+        const remEl = document.getElementById(`mrem-${r.stageId}-${r.mIndex}`);
+        if (cumEl) cumEl.textContent = formatMoney(r.cumulativeSaved);
+        if (remEl) remEl.textContent = formatMoney(r.remainingDebt);
+      });
+
+      renderChart(plan);
+      renderInsights(plan);
+      persistCurrentWorkspace();
+    }
+
+    function renderChart(plan) {
+      const chartEl = document.getElementById('barChart');
+      const target = Math.max(0.01, plan.target);
+      const cols = [{ label: '0', own: Math.min(target, plan.initialCash), debt: plan.initialLoan }];
+
+      if (plan.isSelfMode) {
+        cols.push({
+          label: t('selfSavingLabel'),
+          own: Math.max(0, roundMoney(target - plan.finalDebt)),
+          debt: plan.finalDebt
+        });
+      } else {
+        plan.computedStages.forEach(st => {
+          if (!st.isUnused) {
+            cols.push({ label: `${t('stageWord')} ${st.index}`, own: Math.max(0, roundMoney(target - st.remainingAfter)), debt: st.remainingAfter });
+          }
+        });
+      }
+
+      chartEl.innerHTML = cols.map(c => `
+        <div class="bar-col">
+          <div class="bar-sub">${formatMoney(c.debt)}</div>
+          <div class="bar-stack">
+            <div class="bar-own" style="height:${(c.own / target) * 100}%;"></div>
+            <div class="bar-debt" style="height:${(c.debt / target) * 100}%;"></div>
+          </div>
+          <div class="bar-label">${c.label}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderInsights(plan) {
+      const el = document.getElementById('smartInsights');
+      const list = [];
+      if (plan.initialLoan > 0 && state.monthlySaving > 0) {
+        const minM = Math.ceil(plan.initialLoan / state.monthlySaving);
+        list.push(`<div>🎯 <strong>${escapeHtml(state.goalItemName || t('defaultGoalItem'))}:</strong> ${formatMoney(plan.target)}</div>`);
+        list.push(`<div>🤝 <strong>${t('lblLenderCount')}</strong> ${state.stages.length === 0 ? t('pillZero') : t('pillCount', state.stages.length)}</div>`);
+        list.push(`<div>⏱️ <strong>${t('kpiLblDuration')}:</strong> ${formatDurationText(minM)} (${formatMoney(state.monthlySaving)} / ${t('monthsUnit')})</div>`);
+        list.push(`<div>💳 <strong>${t('kpiLblActualDebtNow')}:</strong> ${formatMoney(plan.actualDebtRemainingNow)}</div>`);
+      } else {
+        list.push(`<div>✨ ${t('noDebtNeeded')}</div>`);
+      }
+      el.innerHTML = list.join('');
+    }
+
+    // ======================== NAMED PLANS & EXPORTS ========================
+    function refreshSavedPlansDropdown() {
+      const sel = document.getElementById('savedPlansSelect');
+      const plans = state?.savedPlans || {};
+      sel.innerHTML = `<option value="">${t('savedPlansDefault')}</option>` +
+        Object.keys(plans).map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+    }
+
+    function saveNamedPlan() {
+      const name = (document.getElementById('planName').value || '').trim();
+      if (!name) return;
+      if (!state.savedPlans) state.savedPlans = {};
+      const copy = JSON.parse(JSON.stringify(state));
+      delete copy.savedPlans;
+      state.savedPlans[name] = copy;
+      persistCurrentWorkspace();
+      refreshSavedPlansDropdown();
+      showToast(t('toastSaved'));
+    }
+
+    function loadNamedPlan(name) {
+      if (!name || !state.savedPlans?.[name]) return;
+      const savedPlans = state.savedPlans;
+      state = sanitizeState(JSON.parse(JSON.stringify(savedPlans[name])));
+      state.savedPlans = savedPlans;
+      translateDefaultStrings(currentLang);
+      syncGlobalInputs();
+      renderStages();
+      renderMasterMonthlyTable();
+      recalculate();
+    }
+
+    function exportSelectedFormats() {
+      const w = document.getElementById('chkExpWord').checked;
+      const e = document.getElementById('chkExpExcel').checked;
+      const p = document.getElementById('chkExpPdf').checked;
+      if (!w && !e && !p) {
+        showToast(t('toastSelectOne'));
+        return;
+      }
+      let delay = 0;
+      if (w) { exportToWord(); delay += 300; }
+      if (e) { setTimeout(() => exportToExcel(), delay); delay += 300; }
+      if (p) { setTimeout(() => printPdfPage(), delay); }
+    }
+
+    function exportToWord() {
+      const plan = calculatePlan();
+      const dir = I18N[currentLang].dir;
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" dir="${dir}">
+        <head><meta charset="UTF-8"><style>
+          body { font-family: Tahoma, Arial, sans-serif; direction: ${dir}; }
+          h1, h2 { color: #0f766e; }
+          table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+          th, td { border: 1px solid #94a3b8; padding: 7px; text-align: ${dir === 'rtl' ? 'right' : 'left'}; }
+          th { background: #e2e8f0; }
+          .cb { font-size: 16px; font-weight: bold; }
+        </style></head>
+        <body>
+          <h1>${escapeHtml(state.goalItemName || t('hdrTitle'))}</h1>
+          <p><strong>${t('lblTargetPrice')}:</strong> ${formatMoney(plan.target)} |
+             <strong>${t('lblInitialCash')}:</strong> ${formatMoney(plan.initialCash)} |
+             <strong>${t('kpiLblActualDebtNow')}:</strong> ${formatMoney(plan.actualDebtRemainingNow)}</p>
+
+          ${plan.computedStages.length > 0 ? `
+          <h2>${t('secStagesTitle')}</h2>
+          <table>
+            <tr><th>${t('thMStage')}</th><th>${t('thMLender')}</th><th>${t('loanAmtLbl')}</th><th>${t('durSpentLbl')}</th><th>${t('savedStageLbl')}</th><th>${t('remNextLbl')}</th></tr>
+            ${plan.computedStages.filter(s => !s.isUnused).map(s => `
+              <tr><td>${s.index}</td><td>${escapeHtml(s.lender)}</td><td>${formatMoney(s.loanAmount)}</td><td>${s.duration}</td><td>${formatMoney(s.paidTowardLoan)}</td><td>${formatMoney(s.remainingAfter)}</td></tr>
+            `).join('')}
+          </table>` : ''}
+
+          <h2>${t('secMonthlyFormTitle')}</h2>
+          <table>
+            <tr><th>${t('thMIdx')}</th><th>${t('thMDate')}</th><th>${t('thMStage')}</th><th>${t('thMLender')}</th><th>${t('thMAmount')}</th><th>${t('thMCum')}</th><th>${t('thMRem')}</th><th>${t('thMStatus')}</th><th>${t('thMNote')}</th></tr>
+            ${plan.allMonthlyRows.map(r => `
+              <tr>
+                <td>${r.globalMonthNum}</td><td>${r.dateLabel}</td><td>${r.mode === 'self' ? '-' : r.stageIndex}</td><td>${escapeHtml(r.lender)}</td>
+                <td>${formatMoney(r.enteredAmount)}</td><td>${formatMoney(r.cumulativeSaved)}</td><td>${formatMoney(r.remainingDebt)}</td>
+                <td class="cb">${r.isPaid ? '☑ ' + t('paidTxtYes') : '☐ ' + t('paidTxtNo')}</td><td>${escapeHtml(r.note)}</td>
+              </tr>
+            `).join('')}
+          </table>
+        </body></html>
+      `;
+      downloadBlob('\ufeff' + html, 'application/msword;charset=utf-8', 'debt-plan.doc');
+      showToast(t('toastExportedWord'));
+    }
+
+    function exportToExcel() {
+      const plan = calculatePlan();
+      const rows = [
+        [state.goalItemName || t('hdrTitle'), state.currencyUnit],
+        [t('lblTargetPrice'), plan.target, t('lblInitialCash'), plan.initialCash, t('kpiLblActualDebtNow'), plan.actualDebtRemainingNow],
+        []
+      ];
+
+      if (plan.computedStages.length > 0) {
+        rows.push([t('secStagesTitle')]);
+        rows.push([t('thMStage'), t('thMLender'), t('loanAmtLbl'), t('durSpentLbl'), t('savedStageLbl'), t('remNextLbl')]);
+        plan.computedStages.filter(s => !s.isUnused).forEach(s => {
+          rows.push([`${t('stageWord')} ${s.index}`, s.lender, s.loanAmount, s.duration, s.paidTowardLoan, s.remainingAfter]);
+        });
+        rows.push([]);
+      }
+
+      rows.push([t('secMonthlyFormTitle')]);
+      rows.push([t('thMIdx'), t('thMDate'), t('thMStage'), t('thMLender'), t('thMAmount'), t('thMCum'), t('thMRem'), 'Checkbox', t('thMStatus'), t('thMNote')]);
+      plan.allMonthlyRows.forEach(r => {
+        rows.push([
+          r.globalMonthNum, r.dateLabel, r.mode === 'self' ? '-' : `${t('stageWord')} ${r.stageIndex}`, r.lender,
+          r.enteredAmount, r.cumulativeSaved, r.remainingDebt,
+          r.isPaid ? '☑' : '☐', r.isPaid ? t('paidTxtYes') : t('paidTxtNo'), r.note
+        ]);
+      });
+
+      const csv = rows.map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      downloadBlob('\ufeff' + csv, 'text/csv;charset=utf-8;', 'debt-plan.csv');
+      showToast(t('toastExportedExcel'));
+    }
+
+    function downloadBlob(content, mime, filename) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.exportFile === 'function') {
+        window.AndroidBridge.exportFile(content, mime, filename);
+        return;
+      }
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function printPdfPage() {
+      if (window.AndroidBridge && typeof window.AndroidBridge.printPdf === 'function') {
+        window.AndroidBridge.printPdf();
+      } else {
+        window.print();
+      }
+    }
+
+    function copySummary() {
+      const plan = calculatePlan();
+      let txt = `📊 ${state.goalItemName}\n${t('lblTargetPrice')}: ${formatMoney(plan.target)}\n${t('kpiLblActualDebtNow')}: ${formatMoney(plan.actualDebtRemainingNow)}\n`;
+      if (plan.isSelfMode) {
+        txt += `${t('selfSavingTitle')} (${formatDurationText(plan.totalMonths)})\n`;
+      } else {
+        plan.computedStages.filter(s => !s.isUnused).forEach(s => {
+          txt += `${t('stageWord')} ${s.index} (${s.lender}): ${formatMoney(s.loanAmount)} | ${s.duration} ${t('monthsUnit')} -> ${formatMoney(s.remainingAfter)}\n`;
+        });
+      }
+      navigator.clipboard?.writeText(txt).then(() => showToast(t('toastCopied')));
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('debt_planner_theme_v4', isDark ? 'dark' : 'light');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    (function init() {
+      if (localStorage.getItem('debt_planner_theme_v4') === 'dark') {
+        document.body.classList.add('dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+      applyTranslations();
+
+      try {
+        const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        if (savedSession?.mode === 'user') {
+          const users = getUsers();
+          if (users[savedSession.username]) {
+            session = savedSession;
+            state = sanitizeState(users[savedSession.username].workspace);
+            translateDefaultStrings(currentLang);
+            openWorkspace();
+            return;
+          }
+        } else if (savedSession?.mode === 'guest') {
+          enterAsGuest();
+          return;
+        }
+      } catch {}
+
+      openAuthScreen();
+    })();
+  </script>
+</body>
+</html>
